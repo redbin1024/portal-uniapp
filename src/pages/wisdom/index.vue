@@ -136,12 +136,11 @@
 import { ref, onMounted } from 'vue';
 import {
   onShow,
-  onHide,
   onPageScroll,
   onShareAppMessage,
   onShareTimeline,
 } from '@dcloudio/uni-app';
-import basePoint from '@/utils/basePoint.js';
+import { usePageTracking } from '@/utils/usePageTracking.js';
 import { get } from '@/utils/request.js';
 import {
   createTeamIcon,
@@ -211,20 +210,11 @@ onMounted(() => {
   statusBarHeight.value = systemInfo.statusBarHeight || 20;
 });
 
-// 智慧页面统计追踪埋点（按页面实例保存自己的埋点 id）
-let trackingTask = null;
+// 智慧页访问埋点：onShow 开始，onHide 结束
+usePageTracking(() => ({ visitModule: '智慧', visitContent: '智慧' }));
 
 onShow(() => {
   fetchWisdomTypeCards();
-  trackingTask = basePoint.trackingStart({ visitModule: '智慧', visitContent: '智慧' });
-});
-
-onHide(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
 });
 
 onPageScroll((e) => {

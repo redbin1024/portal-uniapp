@@ -17,18 +17,13 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import {
-  onShow,
-  onHide,
-  onShareAppMessage,
-  onShareTimeline,
-} from "@dcloudio/uni-app";
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import {
   getCompanyNewsList,
   getsuccessCaseList,
   getServiceList,
 } from "@/api/activity.js";
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 import { formatRichText } from "@/utils/richText.js";
 import RecentDynamic from "./components/RecentDynamic.vue";
 import MerchantCase from "./components/MerchantCase.vue";
@@ -150,22 +145,8 @@ onMounted(() => {
   fetchServiceList();
 });
 
-let trackingTask = null;
-
-onShow(() => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "获客",
-    visitContent: "获客",
-  });
-});
-
-onHide(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 获客页访问埋点：onShow 开始，onHide 结束
+usePageTracking(() => ({ visitModule: "获客", visitContent: "获客" }));
 </script>
 
 <style scoped>

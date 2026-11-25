@@ -19,9 +19,6 @@
 import { ref } from "vue";
 import {
   onLoad,
-  onShow,
-  onHide,
-  onUnload,
   onShareAppMessage,
   onShareTimeline,
 } from "@dcloudio/uni-app";
@@ -45,7 +42,7 @@ onShareTimeline(() => {
 });
 
 import { getActivityDetail, getsuccessCase } from "@/api/activity.js";
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 
 // 定义响应式数据
 const richText = ref("");
@@ -54,31 +51,14 @@ const error = ref(null);
 const customerName = ref("");
 const currentCaseId = ref("");
 const activityId = ref("1951194533574815746");
-let trackingTask = null;
-
-const getTracking = async (customerName) => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "商家案例",
-    visitContent: customerName,
-  });
-  await trackingTask;
-};
-// onHide(async () => {
-//   let trackingId = uni.getStorageSync("trackingId");
-//   if (trackingId) {
-//     await basePoint.trackingEnd({
-//       id: trackingId,
-//     });
-//   }
-// });
-
-onUnload(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 商家案例访问埋点：详情加载出客户名后开始，页面卸载时结束
+const tracking = usePageTracking(
+  () =>
+    customerName.value
+      ? { visitModule: "商家案例", visitContent: customerName.value }
+      : null,
+  { lifecycle: "unload" }
+);
 // 处理内容的函数
 const processContent = (content) => {
   // 处理图片样式
@@ -120,7 +100,7 @@ const getPageParams = async () => {
       if (data && data.caseDetails) {
         processContent(data.caseDetails);
         if (data.customerName) {
-          getTracking(data.customerName);
+          tracking.start();
         }
       }
     } catch (err) {

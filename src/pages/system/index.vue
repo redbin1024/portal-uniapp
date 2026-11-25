@@ -33,18 +33,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import {
-  onShow,
-  onHide,
-  onShareAppMessage,
-  onShareTimeline,
-} from '@dcloudio/uni-app';
+import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app';
 import {
   getServiceList,
   getEnterpriseList,
   getProductIntroList,
 } from '@/api/activity.js';
-import basePoint from '@/utils/basePoint.js';
+import { usePageTracking } from '@/utils/usePageTracking.js';
 import VideoCarousel from './components/VideoCarousel.vue';
 import ProblemList from '@/pages/index/components/ProblemList.vue';
 import SystemBusiness from './components/SystemBusiness.vue';
@@ -204,19 +199,8 @@ onMounted(() => {
   fetchServiceList();
 });
 
-let trackingTask = null;
-
-onShow(() => {
-  trackingTask = basePoint.trackingStart({ visitModule: '系统', visitContent: '系统' });
-});
-
-onHide(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 系统页访问埋点：onShow 开始，onHide 结束
+usePageTracking(() => ({ visitModule: '系统', visitContent: '系统' }));
 
 // ===== 分享 =====
 onShareAppMessage(() => ({

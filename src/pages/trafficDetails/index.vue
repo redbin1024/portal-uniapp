@@ -9,13 +9,11 @@
 import { ref } from "vue";
 import {
   onLoad,
-  onShow,
-  onHide,
   onShareAppMessage,
   onShareTimeline,
 } from "@dcloudio/uni-app";
 import { getServiceList } from "@/api/activity.js";
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 import { formatRichText } from "@/utils/richText.js";
 import ServiceContent from "@/pages/winthecustomer/components/ServiceContent.vue";
 import { useSecondaryPageGate } from "@/utils/authGuard.js";
@@ -44,22 +42,11 @@ onLoad(() => {
   fetchServiceList();
 });
 
-let trackingTask = null;
-
-onShow(() => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "精准流量服务详情",
-    visitContent: "精准流量服务详情",
-  });
-});
-
-onHide(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 精准流量服务详情访问埋点：onShow 开始，onHide 结束
+usePageTracking(() => ({
+  visitModule: "精准流量服务详情",
+  visitContent: "精准流量服务详情",
+}));
 
 onShareAppMessage(() => ({
   title: "天天拓客 - 精准获取线上流量",

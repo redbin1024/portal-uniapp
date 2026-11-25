@@ -49,13 +49,11 @@
 import { ref, computed } from "vue";
 import {
   onPageScroll,
-  onShow,
-  onUnload,
   onShareAppMessage,
   onShareTimeline,
   onLoad,
 } from "@dcloudio/uni-app";
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
 import { getservice } from "@/api/activity.js";
 import { useSecondaryPageGate } from "@/utils/authGuard.js";
@@ -122,23 +120,11 @@ onShareTimeline(() => {
 //     urls: e.detail.imgs,
 //   });
 // };
-let trackingTask = null;
-
-const getTracking = async () => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "产品服务",
-    visitContent: serviceName.value,
-  });
-  await trackingTask;
-};
-
-onUnload(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 产品服务访问埋点：服务详情加载后开始，页面卸载时结束
+const tracking = usePageTracking(
+  () => ({ visitModule: "产品服务", visitContent: serviceName.value }),
+  { lifecycle: "unload" }
+);
 // 页面加载时获取参数
 onLoad((options) => {
   const pages = getCurrentPages();
@@ -160,12 +146,11 @@ onLoad((options) => {
       if (res && res.data) {
         serviceName.value = res.data.serviceName;
         processContent(res.data.serviceDescription);
+        tracking.start();
       }
     });
   }
   // 兼容旧逻辑或从其他参数解析（如果有必要可在此恢复）
-
-  getTracking();
 });
 
 const processContent = (content) => {

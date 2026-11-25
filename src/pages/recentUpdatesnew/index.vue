@@ -43,15 +43,13 @@ import { getCompanyNewsList } from "@/api/activity.js";
 import {
   onLoad,
   onReady,
-  onShow,
-  onHide,
   onUnload,
   onReachBottom,
   onPageScroll,
   onShareAppMessage,
   onShareTimeline,
 } from "@dcloudio/uni-app";
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 import { useSecondaryPageGate } from "@/utils/authGuard.js";
 
 useSecondaryPageGate("pages/recentUpdatesnew/index");
@@ -74,21 +72,8 @@ onShareTimeline(() => ({
 onMounted(() => {
   fetchCompanyNewsList();
 });
-let trackingTask = null;
-
-onShow(() => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "最近动态",
-    visitContent: "最近动态",
-  });
-});
-onHide(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 最近动态访问埋点：onShow 开始，onHide 结束
+usePageTracking(() => ({ visitModule: "最近动态", visitContent: "最近动态" }));
 const loading = ref(false);
 const loadingMore = ref(false);
 const companyNewsList = ref([]);

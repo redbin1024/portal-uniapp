@@ -48,11 +48,9 @@
 </template>
 
 <script setup>
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 import {
   onPageScroll,
-  onShow,
-  onUnload,
   onShareAppMessage,
   onShareTimeline,
 } from "@dcloudio/uni-app";
@@ -85,23 +83,11 @@ onShareTimeline(() => {
 
 // ... existing code ...
 
-let trackingTask = null;
-
-const getTracking = async () => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "产品服务",
-    visitContent: serviceName.value,
-  });
-  await trackingTask;
-};
-
-onUnload(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 产品服务访问埋点：详情加载后开始，页面卸载时结束
+const tracking = usePageTracking(
+  () => ({ visitModule: "产品服务", visitContent: serviceName.value }),
+  { lifecycle: "unload" }
+);
 
 // 页面加载时获取参数
 onMounted(async () => {
@@ -159,7 +145,7 @@ onMounted(async () => {
     }
   }
 
-  getTracking();
+  tracking.start();
 });
 const getzh = () => {};
 const processContent = (content) => {

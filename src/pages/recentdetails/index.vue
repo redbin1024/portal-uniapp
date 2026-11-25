@@ -17,9 +17,6 @@ import { getCompanyNews } from "@/api/activity.js";
 import {
   onPageScroll,
   onLoad,
-  onShow,
-  onHide,
-  onUnload,
   onShareAppMessage,
   onShareTimeline,
 } from "@dcloudio/uni-app";
@@ -40,12 +37,18 @@ onShareTimeline(() => {
     query: `newsId=${currentNewsId.value}`,
   };
 });
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 const richText = ref("");
 const detailData = ref({});
 const currentNewsId = ref("");
 
 defineOptions({ name: "RecentDetails" });
+
+// 最近动态访问埋点：详情加载后开始，页面卸载时结束
+const tracking = usePageTracking(
+  () => ({ visitModule: "最近动态", visitContent: detailData.value.newsTitle }),
+  { lifecycle: "unload" }
+);
 
 // 查询公司动态列表
 const CompanyNews = async (newsId) => {
@@ -54,29 +57,13 @@ const CompanyNews = async (newsId) => {
     const response = await getCompanyNews({ newsId });
     if (response && response.data) {
       detailData.value = response.data;
-      getTracking(response.data.newsTitle);
+      tracking.start();
       processContent(response.data.newDetails);
     }
   } catch (error) {
     uni.showToast({ title: "获取企业列表失败", icon: "none" });
   }
 };
-let trackingTask = null;
-
-const getTracking = async (newsTitle) => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "最近动态",
-    visitContent: newsTitle,
-  });
-  await trackingTask;
-};
-onUnload(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
 const getPageParams = () => {
   const pages = getCurrentPages();
   const currentPage = pages[pages.length - 1];

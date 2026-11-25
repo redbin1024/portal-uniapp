@@ -76,7 +76,6 @@
 </template>
 <script setup>
 import { ref, onMounted } from "vue";
-import { onShow, onHide } from "@dcloudio/uni-app";
 
 // 组件导入
 import ContainerHotspot from "./components/ContainerHotspot.vue";
@@ -96,7 +95,7 @@ import AnimateOnView from "@/components/AnimateOnView/AnimateOnView.vue";
 // Composables
 import { useHomepageData } from "./composables/useHomepageData.js";
 import { useNavigation } from "./composables/useNavigation.js";
-import basePoint from "@/utils/basePoint.js";
+import { usePageTracking } from "@/utils/usePageTracking.js";
 
 // 使用数据管理 composable
 const {
@@ -135,23 +134,8 @@ onMounted(() => {
   initAllData();
 });
 
-// 页面显示/隐藏时的埋点追踪（按页面实例保存自己的埋点 id）
-let trackingTask = null;
-
-onShow(() => {
-  trackingTask = basePoint.trackingStart({
-    visitModule: "首页",
-    visitContent: "首页",
-  });
-});
-
-onHide(async () => {
-  const trackingId = await trackingTask;
-  trackingTask = null;
-  if (trackingId) {
-    await basePoint.trackingEnd({ id: trackingId });
-  }
-});
+// 首页访问埋点：onShow 开始，onHide 结束
+usePageTracking(() => ({ visitModule: "首页", visitContent: "首页" }));
 
 const problemScrollLeft = ref(0);
 const problemScrollDirection = ref(1);
