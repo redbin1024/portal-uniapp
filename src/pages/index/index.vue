@@ -135,20 +135,21 @@ onMounted(() => {
   initAllData();
 });
 
-// 页面显示/隐藏时的埋点追踪
-onShow(async () => {
-  await basePoint.trackingStart({
+// 页面显示/隐藏时的埋点追踪（按页面实例保存自己的埋点 id）
+let trackingTask = null;
+
+onShow(() => {
+  trackingTask = basePoint.trackingStart({
     visitModule: "首页",
     visitContent: "首页",
   });
 });
 
 onHide(async () => {
-  const trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
-    await basePoint.trackingEnd({
-      id: trackingId,
-    });
+    await basePoint.trackingEnd({ id: trackingId });
   }
 });
 

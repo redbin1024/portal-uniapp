@@ -204,12 +204,15 @@ onMounted(() => {
   fetchServiceList();
 });
 
-onShow(async () => {
-  await basePoint.trackingStart({ visitModule: '系统', visitContent: '系统' });
+let trackingTask = null;
+
+onShow(() => {
+  trackingTask = basePoint.trackingStart({ visitModule: '系统', visitContent: '系统' });
 });
 
 onHide(async () => {
-  const trackingId = uni.getStorageSync('trackingId');
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
     await basePoint.trackingEnd({ id: trackingId });
   }

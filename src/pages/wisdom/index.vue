@@ -211,14 +211,17 @@ onMounted(() => {
   statusBarHeight.value = systemInfo.statusBarHeight || 20;
 });
 
-// 智慧页面统计追踪埋点
-onShow(async () => {
+// 智慧页面统计追踪埋点（按页面实例保存自己的埋点 id）
+let trackingTask = null;
+
+onShow(() => {
   fetchWisdomTypeCards();
-  await basePoint.trackingStart({ visitModule: '智慧', visitContent: '智慧' });
+  trackingTask = basePoint.trackingStart({ visitModule: '智慧', visitContent: '智慧' });
 });
 
 onHide(async () => {
-  const trackingId = uni.getStorageSync('trackingId');
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
     await basePoint.trackingEnd({ id: trackingId });
   }

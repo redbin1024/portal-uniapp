@@ -85,19 +85,21 @@ onShareTimeline(() => {
 
 // ... existing code ...
 
+let trackingTask = null;
+
 const getTracking = async () => {
-  await basePoint.trackingStart({
+  trackingTask = basePoint.trackingStart({
     visitModule: "产品服务",
     visitContent: serviceName.value,
   });
+  await trackingTask;
 };
 
 onUnload(async () => {
-  let trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
-    await basePoint.trackingEnd({
-      id: trackingId,
-    });
+    await basePoint.trackingEnd({ id: trackingId });
   }
 });
 

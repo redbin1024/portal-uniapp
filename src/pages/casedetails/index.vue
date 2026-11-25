@@ -54,11 +54,14 @@ const error = ref(null);
 const customerName = ref("");
 const currentCaseId = ref("");
 const activityId = ref("1951194533574815746");
+let trackingTask = null;
+
 const getTracking = async (customerName) => {
-  await basePoint.trackingStart({
+  trackingTask = basePoint.trackingStart({
     visitModule: "商家案例",
     visitContent: customerName,
   });
+  await trackingTask;
 };
 // onHide(async () => {
 //   let trackingId = uni.getStorageSync("trackingId");
@@ -70,11 +73,10 @@ const getTracking = async (customerName) => {
 // });
 
 onUnload(async () => {
-  let trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
-    await basePoint.trackingEnd({
-      id: trackingId,
-    });
+    await basePoint.trackingEnd({ id: trackingId });
   }
 });
 // 处理内容的函数

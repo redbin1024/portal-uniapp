@@ -23,6 +23,7 @@
       @timeupdate="onTimeupdate"
       @loadedmetadata="onLoadedmetadata"
       @ended="onEnded"
+      @error="onPlaybackStopped"
       @waiting="onWaiting"
       @click="onVideoClick"
     ></video>
@@ -95,6 +96,7 @@
 
 <script>
 import { maybePromptForDirectEntry } from "@/utils/authGuard.js";
+import basePoint from "@/utils/basePoint.js";
 
 export default {
   data() {
@@ -125,6 +127,10 @@ export default {
       isLoading: true,
       visitContent: "",
       authGateChecked: false,
+      fromHome: false,
+      pageVisible: false,
+      playbackActive: false,
+      videoTrackingTask: null,
     };
   },
 
@@ -157,7 +163,8 @@ export default {
       this.coverImage = options.coverImage
         ? decodeURIComponent(options.coverImage)
         : "";
-      this.visitContent = decodeURIComponent(options.visitContent);
+      this.visitContent = decodeURIComponent(options.visitContent || "");
+      this.fromHome = options.source === "home";
     }
   },
 
@@ -167,11 +174,23 @@ export default {
   },
 
   onShow() {
+    this.pageVisible = true;
+    this.startVideoTracking();
     if (this.authGateChecked) return;
     this.authGateChecked = true;
     setTimeout(() => {
       maybePromptForDirectEntry("pages/videoplay/index");
     }, 300);
+  },
+
+  onHide() {
+    this.pageVisible = false;
+    this.endVideoTracking();
+  },
+
+  onUnload() {
+    this.pageVisible = false;
+    this.endVideoTracking();
   },
 
   onShareAppMessage(res) {
@@ -195,6 +214,30 @@ export default {
   },
 
   methods: {
+    startVideoTracking() {
+      if (!this.fromHome || !this.pageVisible || !this.playbackActive || this.videoTrackingTask) return;
+
+      this.videoTrackingTask = basePoint.trackingStart({
+        visitModule: "首页",
+        visitContent: this.visitContent || "合作商家视频",
+      });
+    },
+
+    async endVideoTracking() {
+      const task = this.videoTrackingTask;
+      if (!task) return;
+
+      // 先清空任务，避免多个结束事件重复上报，也允许开始下一段播放。
+      this.videoTrackingTask = null;
+      const trackingId = await task;
+      if (trackingId) await basePoint.trackingEnd({ id: trackingId });
+    },
+
+    onPlaybackStopped() {
+      this.playbackActive = false;
+      this.endVideoTracking();
+    },
+
     handleBack() {
       // Show controls when clicked
       this.showControls = true;
@@ -217,6 +260,8 @@ export default {
     },
 
     onPlay() {
+      this.playbackActive = true;
+      this.startVideoTracking();
       this.isPlaying = true;
       this.isLoading = false;
       this.showControls = true;
@@ -228,6 +273,7 @@ export default {
     },
 
     onPause() {
+      this.onPlaybackStopped();
       this.isPlaying = false;
       this.isLoading = false;
       this.showControls = true;
@@ -235,6 +281,7 @@ export default {
     },
 
     onEnded() {
+      this.onPlaybackStopped();
       this.isPlaying = false;
       this.showControls = true;
     },

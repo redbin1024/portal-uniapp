@@ -61,18 +61,20 @@ const CompanyNews = async (newsId) => {
     uni.showToast({ title: "获取企业列表失败", icon: "none" });
   }
 };
+let trackingTask = null;
+
 const getTracking = async (newsTitle) => {
-  await basePoint.trackingStart({
+  trackingTask = basePoint.trackingStart({
     visitModule: "最近动态",
     visitContent: newsTitle,
   });
+  await trackingTask;
 };
 onUnload(async () => {
-  let trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
-    await basePoint.trackingEnd({
-      id: trackingId,
-    });
+    await basePoint.trackingEnd({ id: trackingId });
   }
 });
 const getPageParams = () => {

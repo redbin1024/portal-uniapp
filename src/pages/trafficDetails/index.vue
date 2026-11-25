@@ -44,15 +44,18 @@ onLoad(() => {
   fetchServiceList();
 });
 
-onShow(async () => {
-  await basePoint.trackingStart({
+let trackingTask = null;
+
+onShow(() => {
+  trackingTask = basePoint.trackingStart({
     visitModule: "精准流量服务详情",
     visitContent: "精准流量服务详情",
   });
 });
 
 onHide(async () => {
-  const trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
     await basePoint.trackingEnd({ id: trackingId });
   }

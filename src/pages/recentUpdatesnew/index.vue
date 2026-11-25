@@ -74,18 +74,19 @@ onShareTimeline(() => ({
 onMounted(() => {
   fetchCompanyNewsList();
 });
-onShow(async () => {
-  await basePoint.trackingStart({
+let trackingTask = null;
+
+onShow(() => {
+  trackingTask = basePoint.trackingStart({
     visitModule: "最近动态",
     visitContent: "最近动态",
   });
 });
 onHide(async () => {
-  let trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
-    await basePoint.trackingEnd({
-      id: trackingId,
-    });
+    await basePoint.trackingEnd({ id: trackingId });
   }
 });
 const loading = ref(false);

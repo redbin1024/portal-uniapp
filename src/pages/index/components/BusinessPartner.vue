@@ -60,7 +60,7 @@ const emit = defineEmits(['play', 'more']);
 const handlePlay = (item, index) => {
   if (item && item.caseImages) {
     const url = Array.isArray(item.caseImages) ? item.caseImages[0] : item.caseImages;
-    let path = "/pages/videoplay/index?url=" + encodeURIComponent(url) + "&visitContent=" + encodeURIComponent(item.caseTitle || '');
+    let path = "/pages/videoplay/index?source=home&url=" + encodeURIComponent(url) + "&visitContent=" + encodeURIComponent(item.caseTitle || '');
     if (item.coverImage) {
       path += "&coverImage=" + encodeURIComponent(item.coverImage);
     }

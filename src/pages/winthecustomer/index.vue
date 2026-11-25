@@ -150,15 +150,18 @@ onMounted(() => {
   fetchServiceList();
 });
 
-onShow(async () => {
-  await basePoint.trackingStart({
+let trackingTask = null;
+
+onShow(() => {
+  trackingTask = basePoint.trackingStart({
     visitModule: "获客",
     visitContent: "获客",
   });
 });
 
 onHide(async () => {
-  const trackingId = uni.getStorageSync("trackingId");
+  const trackingId = await trackingTask;
+  trackingTask = null;
   if (trackingId) {
     await basePoint.trackingEnd({ id: trackingId });
   }
