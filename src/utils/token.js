@@ -1,5 +1,8 @@
-// 登录态存储，零依赖，供 request.js 和 auth 模块共用
+import { AUTH_CONFIG } from '@/config/auth.js'
+
+// 登录态存储，供 request.js 和 auth 模块共用
 const TOKEN_KEY = 'token'
+const TENANT_KEY = 'tenantId'
 const USER_INFO_KEY = 'userInfo'
 const USER_PHONE_KEY = 'userPhone'
 const USER_STORAGE_KEYS = [
@@ -17,6 +20,15 @@ export function getToken() {
     return uni.getStorageSync(TOKEN_KEY) || ''
   } catch (error) {
     return ''
+  }
+}
+
+// 多租户标识：优先本地覆盖值，默认总部租户 000000
+export function getTenantId() {
+  try {
+    return String(uni.getStorageSync(TENANT_KEY) || AUTH_CONFIG.tenantId)
+  } catch (error) {
+    return String(AUTH_CONFIG.tenantId)
   }
 }
 

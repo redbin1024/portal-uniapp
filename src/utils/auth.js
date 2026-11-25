@@ -1,11 +1,10 @@
-import { getMpUserInfo, storeUserInfo } from '@/api/auth.js'
+import { storeUserInfo } from '@/api/auth.js'
 import {
   getToken,
   getUserInfo,
   getUserPhone,
   isLoggedIn,
-  saveAuth,
-  saveUserInfo
+  saveAuth
 } from '@/utils/token.js'
 
 export { getToken, getUserInfo, getUserPhone, isLoggedIn }
@@ -53,28 +52,6 @@ function pickPhone(payload) {
   return user.tel || user.phone || user.mobile || user.phonenumber || ''
 }
 
-/**
- * 拉取当前登录用户信息（参考项目同款 GET /mp/user/info）
- * 手机号字段为 user.tel，兼容 phone/mobile/phonenumber
- */
-export async function fetchUserInfo() {
-  const res = await getMpUserInfo()
-  const data = (res && res.data) || {}
-  const user = data.user || {}
-  const phone = saveUserInfo(user, {
-    permissions: data.permissions,
-    roles: data.roles
-  })
-
-  return {
-    user,
-    clubInfo: data.clubInfo,
-    permissions: data.permissions,
-    roles: data.roles,
-    phone
-  }
-}
-
 function getWxLoginCode() {
   return new Promise((resolve, reject) => {
     // #ifdef MP-WEIXIN
@@ -106,11 +83,11 @@ function getWxLoginCode() {
 }
 
 /**
- * 用手机号授权 code 换取登录态（参考项目同款流程）
+ * 用手机号授权 code 换取官网用户登录态
  * 1. uni.login() 获取 code
- * 2. POST auth/login_phone_wx { code, phoneCode, ... }
+ * 2. POST auth/login_phone_wx { code, phoneCode, grantType: phone, tenantId: 000000 }
  * 3. token 取响应 data.access_token
- * 4. 补拉 /mp/user/info 获取 user.tel
+ * 4. 后端在埋点上报时按登录态回填官网用户与手机号，前端无需再拉用户信息
  */
 export async function loginWithPhoneCode(phoneCode) {
   if (!phoneCode || typeof phoneCode !== 'string') {
@@ -139,18 +116,9 @@ export async function loginWithPhoneCode(phoneCode) {
     uni.setStorageSync('userPhone', loginPhone)
   }
 
-  let resolvedUserInfo = userInfo
-  try {
-    const info = await fetchUserInfo()
-    resolvedUserInfo = info.user || userInfo
-  } catch (error) {
-    // 与参考项目一致：用户信息接口失败不阻断登录，token 已保存
-    console.warn('[auth] fetch user info failed:', error)
-  }
-
   return {
     token,
-    userInfo: resolvedUserInfo,
+    userInfo,
     phone: getUserPhone()
   }
 }

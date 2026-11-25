@@ -1,6 +1,6 @@
 import config from '@/config/env.js'
-import { getToken, clearAuth } from '@/utils/token.js'
-import { LOGIN_PAGE } from '@/config/auth.js'
+import { getToken, getTenantId, clearAuth } from '@/utils/token.js'
+import { AUTH_CONFIG, LOGIN_PAGE } from '@/config/auth.js'
 import { buildLoginUrl, getCurrentPageUrl, setPendingRedirect } from '@/utils/route.js'
 
 // 请求状态枚举
@@ -63,7 +63,11 @@ function requestInterceptor(options) {
   if (token) {
     options.header.Authorization = `Bearer ${token}`
   }
-  
+
+  // 多租户头：官网小程序固定总部租户，Clientid 用于识别官网客户端
+  options.header.Clientid = AUTH_CONFIG.clientId
+  options.header[AUTH_CONFIG.tenantIdHeader] = getTenantId()
+
   // 添加公共参数
   options.header['X-Requested-With'] = 'XMLHttpRequest'
   options.header['X-App-Version'] = '1.0.0'
@@ -423,9 +427,11 @@ export function upload(url, filePath, options = {}) {
     const token = uni.getStorageSync('token')
     const header = {
       'X-Requested-With': 'XMLHttpRequest',
-      'X-App-Version': '1.0.0'
+      'X-App-Version': '1.0.0',
+      Clientid: AUTH_CONFIG.clientId
     }
-    
+    header[AUTH_CONFIG.tenantIdHeader] = getTenantId()
+
     if (token) {
       header.Authorization = `Bearer ${token}`
     }

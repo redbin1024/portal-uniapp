@@ -1,6 +1,7 @@
-import { get, post } from '@/utils/request.js'
+import { post } from '@/utils/request.js'
 import config from '@/config/env.js'
 import { AUTH_CONFIG } from '@/config/auth.js'
+import { getTenantId } from '@/utils/token.js'
 
 export function getMiniProgramAppId() {
   // #ifdef MP-WEIXIN
@@ -15,14 +16,6 @@ export function getMiniProgramAppId() {
   return config.appId
 }
 
-export function getTenantId() {
-  try {
-    return String(uni.getStorageSync('tenantId') || AUTH_CONFIG.tenantId)
-  } catch (error) {
-    return String(AUTH_CONFIG.tenantId)
-  }
-}
-
 export function buildPhoneLoginPayload({ code, phoneCode }) {
   return {
     code,
@@ -35,7 +28,7 @@ export function buildPhoneLoginPayload({ code, phoneCode }) {
 }
 
 /**
- * 微信小程序手机号登录（参考项目同款接口）
+ * 微信小程序手机号登录（官网 grantType = website_phone）
  * @param {object} params
  * @param {string} params.code uni.login() 返回的 code
  * @param {string} params.phoneCode getPhoneNumber 返回的 e.detail.code
@@ -53,15 +46,4 @@ export function storeUserInfo({ code, phoneCode }) {
     header,
     loading: false
   })
-}
-
-/**
- * 获取当前登录用户信息（参考项目同款接口）
- * 返回 { user, clubInfo, permissions, roles }，手机号在 user.tel
- */
-export function getMpUserInfo() {
-  const header = {}
-  header[AUTH_CONFIG.tenantIdHeader] = getTenantId()
-  // 静默失败：登录成功后补拉用户信息，失败不应打断登录流程
-  return get('/mp/user/info', {}, { silent: true, loading: false, header })
 }
