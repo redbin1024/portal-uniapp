@@ -27,7 +27,7 @@
       <view class="login-unsupported">请在微信小程序中使用手机号登录</view>
       <!-- #endif -->
 
-      <view class="login-cancel" @tap="onCancel">暂不登录，先逛逛</view>
+      <view v-if="from !== 'entry'" class="login-cancel" @tap="onCancel">暂不登录，先逛逛</view>
     </view>
 
     <view class="agreement">

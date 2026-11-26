@@ -6,12 +6,16 @@
 
 <script setup>
 import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
+import { updateEntryLoginRequirement } from "@/utils/entryAuth.js";
 
 onLaunch(() => {
   checkUpdate();
 });
 
-onShow(() => {
+onShow((options) => {
+  // #ifdef MP-WEIXIN
+  updateEntryLoginRequirement(options);
+  // #endif
   console.log("App Show");
 });
 

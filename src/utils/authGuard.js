@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { LOGIN_PAGE } from '@/config/auth.js'
+import { isEntryLoginRequired } from '@/utils/entryAuth.js'
 import { isLoggedIn } from '@/utils/token.js'
 import { getPath, normalizeUrl, isTabPage, goToLogin } from '@/utils/route.js'
 
@@ -11,6 +12,7 @@ let pendingNavigation = null
 let gateSuppressedAt = 0
 
 function shouldGate(url) {
+  if (!isEntryLoginRequired()) return false
   const path = getPath(url)
   if (!path) return false
   if (path === LOGIN_PAGE) return false
@@ -127,7 +129,7 @@ function isDirectEntry(route) {
 // 分享卡片/扫码直接打开二级页面时的兜底提示
 export function maybePromptForDirectEntry(route = '') {
   // #ifdef MP-WEIXIN
-  if (isLoggedIn() || prompting) return false
+  if (!isEntryLoginRequired() || isLoggedIn() || prompting) return false
   if (Date.now() - gateSuppressedAt < 3000) return false
   if (!isDirectEntry(route)) return false
 

@@ -1,5 +1,8 @@
 <template>
-  <view class="main" :class="{ 'no-scroll': showPreview }">
+  <view v-if="awaitingEntryLogin" class="entry-login">
+    <button type="primary" @tap="openEntryLogin">手机号授权登录</button>
+  </view>
+  <view v-else class="main" :class="{ 'no-scroll': showPreview }">
     <!-- 容器和热区 -->
     <ContainerHotspot :background-image="enterpriseList.enterpriseLogo" @left-click="goToWinTheCustomer"
       @right-click="goToSystem">
@@ -75,7 +78,8 @@
   </view>
 </template>
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
+import { onShow } from "@dcloudio/uni-app";
 
 // 组件导入
 import ContainerHotspot from "./components/ContainerHotspot.vue";
@@ -96,6 +100,9 @@ import AnimateOnView from "@/components/AnimateOnView/AnimateOnView.vue";
 import { useHomepageData } from "./composables/useHomepageData.js";
 import { useNavigation } from "./composables/useNavigation.js";
 import { usePageTracking } from "@/utils/usePageTracking.js";
+import { isEntryLoginRequired } from "@/utils/entryAuth.js";
+import { buildLoginUrl, clearPendingRedirect } from "@/utils/route.js";
+import { isLoggedIn } from "@/utils/token.js";
 
 // 使用数据管理 composable
 const {
@@ -129,13 +136,38 @@ const goToIndex = (item) => {
   goToIssueDetail(item);
 };
 
-// 页面生命周期
-onMounted(() => {
-  initAllData();
+const awaitingEntryLogin = ref(false);
+let openingLogin = false;
+let initialized = false;
+
+function openEntryLogin() {
+  if (openingLogin) return;
+  openingLogin = true;
+  clearPendingRedirect();
+  uni.reLaunch({
+    url: buildLoginUrl({ from: "entry" }),
+    complete: () => { openingLogin = false; },
+  });
+}
+
+onShow(() => {
+  awaitingEntryLogin.value = isEntryLoginRequired() && !isLoggedIn();
+  if (awaitingEntryLogin.value) {
+    openEntryLogin();
+    return;
+  }
+
+  if (!initialized) {
+    initialized = true;
+    initAllData();
+  }
 });
 
 // 首页访问埋点：onShow 开始，onHide 结束
-usePageTracking(() => ({ visitModule: "首页", visitContent: "首页" }));
+usePageTracking(() => {
+  if (awaitingEntryLogin.value) return null;
+  return { visitModule: "首页", visitContent: "首页" };
+});
 
 const problemScrollLeft = ref(0);
 const problemScrollDirection = ref(1);
@@ -501,6 +533,10 @@ const onShareTimeline = () => {
 </script>
 
 <style lang="scss" scoped>
+.entry-login {
+  padding: 120rpx 48rpx;
+}
+
 .main {
   background-color: #f7f7f7;
   min-height: 100vh;

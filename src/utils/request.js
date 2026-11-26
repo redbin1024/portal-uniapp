@@ -1,6 +1,7 @@
 import config from '@/config/env.js'
 import { getToken, getTenantId, clearAuth } from '@/utils/token.js'
 import { AUTH_CONFIG, LOGIN_PAGE } from '@/config/auth.js'
+import { isEntryLoginRequired } from '@/utils/entryAuth.js'
 import { buildLoginUrl, getCurrentPageUrl, setPendingRedirect } from '@/utils/route.js'
 
 // 请求状态枚举
@@ -116,7 +117,9 @@ function responseInterceptor(response, requestKey, options = {}) {
   // 处理HTTP状态码
   if (statusCode !== REQUEST_STATUS.SUCCESS) {
     const errorMessage = getHttpErrorMessage(statusCode)
-    if (!options.silent) {
+    if (statusCode === REQUEST_STATUS.UNAUTHORIZED) {
+      handleTokenExpired(options.header?.Authorization)
+    } else if (!options.silent) {
       showError(errorMessage)
     }
     return Promise.reject({
@@ -158,7 +161,7 @@ function handleBusinessError(data, options = {}) {
 
   // token过期处理
   if (Number(code) === REQUEST_STATUS.UNAUTHORIZED) {
-    handleTokenExpired()
+    handleTokenExpired(options.header?.Authorization)
     return Promise.reject(data)
   }
 
@@ -178,7 +181,7 @@ function handleBusinessError(data, options = {}) {
 }
 
 // 处理token过期
-function handleTokenExpired() {
+function handleTokenExpired(authorization) {
   // 当前已经在登录页时不再重复弹窗/跳转，也避免清掉刚拿到的 token
   try {
     const pages = getCurrentPages()
@@ -188,7 +191,11 @@ function handleTokenExpired() {
     // ignore
   }
 
+  // 匿名请求及旧登录态的迟到响应不会触发重新登录。
+  const token = getToken()
+  if (!token || authorization !== `Bearer ${token}`) return
   clearAuth()
+  if (!isEntryLoginRequired()) return
   setPendingRedirect(getCurrentPageUrl())
   const loginUrl = buildLoginUrl({ from: 'expired' })
 
