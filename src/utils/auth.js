@@ -85,11 +85,11 @@ function getWxLoginCode() {
 /**
  * 用手机号授权 code 换取官网用户登录态
  * 1. uni.login() 获取 code
- * 2. POST auth/login_phone_wx { code, phoneCode, grantType: phone, tenantId: 000000 }
+ * 2. POST auth/login_phone_wx { code, phoneCode, grantType: website_phone, tenantId: 000000 }
  * 3. token 取响应 data.access_token
  * 4. 后端在埋点上报时按登录态回填官网用户与手机号，前端无需再拉用户信息
  */
-export async function loginWithPhoneCode(phoneCode) {
+export async function loginWithPhoneCode(phoneCode, options) {
   if (!phoneCode || typeof phoneCode !== 'string') {
     const error = new Error('缺少手机号授权码')
     error.code = 'NO_PHONE_CODE'
@@ -97,7 +97,7 @@ export async function loginWithPhoneCode(phoneCode) {
   }
 
   const code = await getWxLoginCode()
-  const res = await storeUserInfo({ code, phoneCode })
+  const res = await storeUserInfo({ code, phoneCode }, options)
   const payload = res && res.data !== undefined ? res.data : res
   const token = pickToken(payload) || pickToken(res)
 

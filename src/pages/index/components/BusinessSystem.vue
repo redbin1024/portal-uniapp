@@ -56,7 +56,7 @@
               </view>
             </view>
           </view>
-          <image class="card01-cube" src="/static/index/card-01-cube.png" mode="aspectFit" />
+          <image class="card01-cube" src="/static/index/card-01-cube.webp" mode="aspectFit" />
         </view>
       </view>
 
@@ -84,7 +84,7 @@
               <image class="card02-more-arrow" src="/static/index/card-02-arrow.png" mode="aspectFit" />
             </view>
           </view>
-          <image class="card02-phones" src="/static/index/card-02-phones.png" mode="aspectFit" />
+          <image class="card02-phones" src="/static/index/card-02-phones.webp" mode="aspectFit" />
         </view>
 
         <view class="card02-feats">
@@ -176,13 +176,13 @@ const emit = defineEmits(['click', 'toker-click', 'more-click']);
 
 const isBusinessBlock = computed(() => props.layout === 'business');
 
-const tokerBullets = ['客资对赌', '行业TOP级交付', '专人专岗'];
+const tokerBullets = ['客资跟进', '获客方案执行', '专人对接'];
 const tokerFeats = [
   { icon: '/static/index/card-icon-01.png', label: '精准' },
   { icon: '/static/index/card-icon-02.png', label: '量大' },
   { icon: '/static/index/card-icon-03.png', label: '成本低' },
 ];
-const bizBullets = ['行业首个签单系统', '线上签单、获客', '辅助销售'];
+const bizBullets = ['月子中心签单系统', '线上签单、获客', '辅助销售'];
 const bizFeats = [
   { icon: '/static/index/card-icon-04.png', label: '邀约到店' },
   { icon: '/static/index/card-icon-05.png', label: '服务案例' },

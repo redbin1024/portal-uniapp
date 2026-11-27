@@ -6,19 +6,16 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref } from "vue";
 import {
   onLoad,
-  onShareAppMessage,
-  onShareTimeline,
 } from "@dcloudio/uni-app";
 import { getServiceList } from "@/api/activity.js";
 import { usePageTracking } from "@/utils/usePageTracking.js";
 import { formatRichText } from "@/utils/richText.js";
 import ServiceContent from "@/pages/winthecustomer/components/ServiceContent.vue";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
-
-useSecondaryPageGate("pages/trafficDetails/index");
 
 const richText = ref("");
 const loading = ref(false);
@@ -48,15 +45,15 @@ usePageTracking(() => ({
   visitContent: "精准流量服务详情",
 }));
 
-onShareAppMessage(() => ({
+onShareAppMessage(entryAppShare(() => ({
   title: "天天拓客 - 精准获取线上流量",
   path: "/pages/trafficDetails/index",
-}));
+})));
 
-onShareTimeline(() => ({
+onShareTimeline(entryTimelineShare(() => ({
   title: "天天拓客 - 精准获取线上流量",
   query: "",
-}));
+})));
 </script>
 
 <style scoped>

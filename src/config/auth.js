@@ -17,5 +17,5 @@ export const TAB_PAGES = new Set([
   '/pages/index/index',
   '/pages/system/index',
   '/pages/winthecustomer/index',
-  '/pages/wisdom/index'
+  '/pages/live/index'
 ])

@@ -16,30 +16,27 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref } from "vue";
 import {
   onLoad,
-  onShareAppMessage,
-  onShareTimeline,
 } from "@dcloudio/uni-app";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
 
-useSecondaryPageGate("pages/casedetails/index");
-
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
     title: customerName.value || "商家案例",
     path: `/pages/casedetails/index?successCaseId=${currentCaseId.value}`,
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
     title: customerName.value || "商家案例",
     query: `successCaseId=${currentCaseId.value}`,
   };
-});
+}));
 
 import { getActivityDetail, getsuccessCase } from "@/api/activity.js";
 import { usePageTracking } from "@/utils/usePageTracking.js";

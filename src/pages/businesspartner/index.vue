@@ -98,6 +98,8 @@
   <ShareFloatBtn />
 </template>
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref, onMounted } from "vue";
 import { getcaseList, getEnterpriseList } from "@/api/activity.js";
 import {
@@ -108,12 +110,7 @@ import {
   onUnload,
   onReachBottom,
   onPageScroll,
-  onShareAppMessage,
-  onShareTimeline,
 } from "@dcloudio/uni-app";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
-
-useSecondaryPageGate("pages/businesspartner/index");
 
 const caseDataList = ref([]);
 const videoEnabled = ref(uni.getStorageSync("videoEnabled") || false);
@@ -329,15 +326,15 @@ const onMediaClick = (item, index, type) => {
   };
   showPreview.value = true;
 };
-onShareAppMessage(() => ({
+onShareAppMessage(entryAppShare(() => ({
   title: "合作商家",
   path: "/pages/businesspartner/index",
-}));
+})));
 
-onShareTimeline(() => ({
+onShareTimeline(entryTimelineShare(() => ({
   title: "合作商家",
   query: "",
-}));
+})));
 
 const fetchVideoSwitch = async () => {
   try {

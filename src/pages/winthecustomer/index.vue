@@ -1,4 +1,7 @@
 <template>
+  <!-- #ifdef MP-WEIXIN -->
+  <page-meta :page-style="popupVisible ? 'overflow: hidden;' : ''" />
+  <!-- #endif -->
   <scroll-view class="main" scroll-y="true" enable-back-to-top="true">
     <RecentDynamic
       :list="companyNewsList"
@@ -13,11 +16,17 @@
     <ServiceContent :rich-text="richText" />
     <ShareFloatBtn />
   </scroll-view>
+  <!-- #ifdef MP-WEIXIN -->
+  <ManagementToolPopup v-if="popupVisible" variant="acquisition" @close="closePopup" />
+  <!-- #endif -->
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import ManagementToolPopup from "@/pages/index/components/ManagementToolPopup.vue";
+import { useCampaignPopup } from "@/utils/useCampaignPopup.js";
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
+import { ref, onMounted } from "vue";
 import {
   getCompanyNewsList,
   getsuccessCaseList,
@@ -28,6 +37,8 @@ import { formatRichText } from "@/utils/richText.js";
 import RecentDynamic from "./components/RecentDynamic.vue";
 import MerchantCase from "./components/MerchantCase.vue";
 import ServiceContent from "./components/ServiceContent.vue";
+
+const { popupVisible, closePopup } = useCampaignPopup("/pages/winthecustomer/index");
 
 const richText = ref("");
 const companyNewsList = ref([]);
@@ -129,15 +140,15 @@ const navigateToDetail = (item) => {
   });
 };
 
-onShareAppMessage(() => ({
+onShareAppMessage(entryAppShare(() => ({
   title: "天天拓客",
   path: "/pages/winthecustomer/index",
-}));
+})));
 
-onShareTimeline(() => ({
+onShareTimeline(entryTimelineShare(() => ({
   title: "天天拓客",
   query: "",
-}));
+})));
 
 onMounted(() => {
   fetchCompanyNewsList();

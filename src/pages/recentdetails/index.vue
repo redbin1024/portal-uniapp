@@ -11,32 +11,29 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref, onMounted } from "vue";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
 import { getCompanyNews } from "@/api/activity.js";
 import {
   onPageScroll,
   onLoad,
-  onShareAppMessage,
-  onShareTimeline,
 } from "@dcloudio/uni-app";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
 
-useSecondaryPageGate("pages/recentdetails/index");
-
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
     title: detailData.value.newsTitle || "最近动态",
     path: `/pages/recentdetails/index?newsId=${currentNewsId.value}`,
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
     title: detailData.value.newsTitle || "最近动态",
     query: `newsId=${currentNewsId.value}`,
   };
-});
+}));
 import { usePageTracking } from "@/utils/usePageTracking.js";
 const richText = ref("");
 const detailData = ref({});

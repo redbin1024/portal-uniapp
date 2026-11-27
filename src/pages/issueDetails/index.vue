@@ -48,18 +48,15 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { usePageTracking } from "@/utils/usePageTracking.js";
 import {
   onPageScroll,
-  onShareAppMessage,
-  onShareTimeline,
 } from "@dcloudio/uni-app";
 import { ref, onMounted } from "vue";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
 import { getproductIntro } from "@/api/activity.js";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
-
-useSecondaryPageGate("pages/issueDetails/index");
 
 // 定义响应式数据
 const serviceDescription = ref("");
@@ -67,19 +64,19 @@ const richText = ref("");
 const serviceName = ref("");
 const currentIntroId = ref("");
 
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
     title: serviceName.value || "产品服务",
     path: `/pages/issueDetails/index?introId=${currentIntroId.value}`,
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
     title: serviceName.value || "产品服务",
     query: `introId=${currentIntroId.value}`,
   };
-});
+}));
 
 // ... existing code ...
 

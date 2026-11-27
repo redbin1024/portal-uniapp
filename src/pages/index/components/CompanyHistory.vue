@@ -1,5 +1,5 @@
 <template>
-  <view class="company-history">
+  <view v-if="src" class="company-history">
     <view class="company-history-viewport" :style="viewportStyle">
       <view class="company-history-track" :style="trackStyle">
         <image
@@ -25,8 +25,7 @@ import { computed } from "vue";
 const props = defineProps({
   src: {
     type: String,
-    default:
-      "https://cdn.xiaodingdang1.com/2026/05/24/4c4d474cdee5418b8a21988f95bab11e.jpg?image_process=format,webp",
+    default: "",
   },
   // 视口高度，单位 rpx
   height: {

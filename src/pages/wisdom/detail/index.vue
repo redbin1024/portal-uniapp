@@ -74,11 +74,11 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref, computed } from 'vue';
 import {
   onLoad,
-  onShareAppMessage,
-  onShareTimeline,
 } from '@dcloudio/uni-app';
 import mpHtml from 'uni-app-mp-html/components/mp-html/mp-html.vue';
 import { get } from '@/utils/request.js';
@@ -99,9 +99,6 @@ import {
   findWisdomTypeById,
   isPrimaryWisdomType,
 } from '../apiAdapters.mjs';
-import { useSecondaryPageGate } from '@/utils/authGuard.js';
-
-useSecondaryPageGate('pages/wisdom/detail/index');
 
 const statusBarHeight = ref(uni.getSystemInfoSync().statusBarHeight || 20);
 const currentTypeId = ref(0);
@@ -323,7 +320,7 @@ const goToRecentUpdates = () => {
 const goBack = () => {
   uni.navigateBack({
     fail: () => {
-      uni.switchTab({ url: '/pages/wisdom/index' });
+      uni.redirectTo({ url: '/pages/wisdom/index' });
     },
   });
 };
@@ -337,19 +334,19 @@ onLoad((options) => {
   });
 });
 
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
     title: currentCard.value.title,
     path: `/pages/wisdom/detail/index?typeId=${currentTypeId.value}`,
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
     title: currentCard.value.title,
     query: `typeId=${currentTypeId.value}`,
   };
-});
+}));
 </script>
 
 <style lang="scss" scoped>

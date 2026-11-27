@@ -3,35 +3,14 @@
     <!-- 状态栏占位 -->
     <view class="status-bar" :style="{ height: statusBarHeight + 'px' }"></view>
 
-    <!-- 沉浸式海报头部区域 -->
     <view class="hero-section">
-      <!-- 现代化商务城市科技背景图 (契合月子智慧的区域竞争力头部品牌调性) -->
-      <image class="hero-bg"
-        :src="formatWisdomImageUrl('https://cdn.xiaodingdang1.com/2026/05/25/c0f6b7b8626343faa0db97aa8f37b8b6.png')"
-        mode="aspectFill" />
-      <!-- 渐变蓝色浮层，提供更深邃的科技蓝质感与文字易读性 -->
-      <view class="hero-overlay"></view>
-
-      <!-- 头部文字内容 -->
-      <!-- <view class="hero-content">
-        主标题
-        <view class="hero-title animate-fade-up">月子智慧</view>
-        副标题
-        <view class="hero-subtitle animate-fade-up-delay">
-          让您的月子中心成为区域竞争力第一的头部品牌
-        </view>
-        标签牌
-        <view class="hero-badge animate-fade-in">
-          <view class="badge-icon-circle">
-            <image
-              class="badge-check-svg"
-              :src="badgeCheckIcon"
-              mode="aspectFit"
-            />
-          </view>
-          <text class="badge-text">一站式解决方案品牌</text>
-        </view>
-      </view> -->
+      <image class="hero-bg" src="/static/home-v3/city.jpg" mode="aspectFill" />
+      <view class="hero-overlay" />
+      <view class="hero-content">
+        <view class="hero-title">月子智慧（全案）</view>
+        <view class="hero-subtitle">一区一店 深度合作</view>
+        <view class="hero-badge">为月子中心提供全案运营与长期陪跑服务</view>
+      </view>
     </view>
 
     <!-- 核心赋能白底卡片 (立体压盖在海报底部，形成 overlapping 层次) -->
@@ -40,7 +19,7 @@
 
       <!-- 主标题 -->
       <view class="section-title">
-        <text class="title-main">一区一店 独家赋能</text>
+        <text class="title-main">一区一店 深度合作</text>
         <view class="title-line"></view>
       </view>
 
@@ -53,7 +32,7 @@
         <view class="desc-paragraph">
           我们秉持
           <text class="term-text">“一区一店、深度绑定、长期陪跑”</text>
-          的合作理念，为每家合作会所提供定制化、系统化、结果化的全链路运营赋能，助其快速建立区域竞争壁垒，实现可持续盈利与品牌领先。
+          的合作理念，为合作会所提供定制化运营方案，支持客户获取、签单转化和团队运营。
         </view>
       </view>
 
@@ -91,7 +70,7 @@
     <!-- 全程陪跑服务大模块 (新模块：采用横向 scroll-view 滑动机制，真机体验丝滑) -->
     <view class="escort-section">
       <text class="escort-title">三大核心全程陪跑</text>
-      <text class="escort-subtitle">从领先到绝对领先</text>
+      <text class="escort-subtitle">从获客到转化的运营支持</text>
 
       <view class="escort-card-panel">
         <view class="escort-card-list">
@@ -133,12 +112,12 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref, onMounted } from 'vue';
 import {
   onShow,
   onPageScroll,
-  onShareAppMessage,
-  onShareTimeline,
 } from '@dcloudio/uni-app';
 import { usePageTracking } from '@/utils/usePageTracking.js';
 import { get } from '@/utils/request.js';
@@ -222,21 +201,21 @@ onPageScroll((e) => {
 });
 
 // 支持小程序分享
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
-    title: '全案服务 — 一区一店，独家赋能月子中心全案增长',
+    title: '月子智慧 · 月子中心全案运营',
     path: '/pages/wisdom/index',
     imageUrl:
       'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=600',
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
-    title: '月子智慧 — 独家赋能月子会所全案增长',
+    title: '月子智慧 · 会所运营与长期陪跑',
     query: '',
   };
-});
+}));
 </script>
 
 <style lang="scss" scoped>
@@ -277,100 +256,45 @@ onShareTimeline(() => {
   z-index: 1;
 }
 
-/* 高级蓝调渐变叠加 - 针对全新亮色背景，我们设为透明以完全还原精美原图调性 */
 .hero-overlay {
-  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(12, 35, 83, 0.48), rgba(21, 43, 84, 0.12));
 }
 
-/* 头部文字排版 (使用响应式流式 Flex 布局，告绝对定位硬编码) */
 .hero-content {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  padding: 124rpx 46rpx 52rpx 46rpx;
+  inset: 0;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+  align-items: center;
   box-sizing: border-box;
+  padding: 140rpx 38rpx 0;
+  color: #fff;
+  text-align: center;
 }
 
-/* “月子智慧”大字主标题 (TBMCYXT 字体, 渐变色) */
 .hero-title {
-  font-family:
-    TBMCYXT,
-    system-ui,
-    -apple-system,
-    sans-serif;
-  font-size: 68rpx;
-  font-weight: normal;
-  line-height: 1.1;
-  margin-bottom: 18rpx;
-  background: linear-gradient(87deg, #0a1446 -5%, #0d2c85 62%, #001964 99%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-size: 54rpx;
+  line-height: 1.25;
 }
 
-/* “竞争力第一头部品牌”副标题 */
 .hero-subtitle {
-  font-family:
-    SourceHanSansCN-Revision,
-    system-ui,
-    -apple-system,
-    sans-serif;
-  font-size: 25rpx;
-  font-weight: normal;
-  line-height: 38rpx;
-  color: #040f40;
-  max-width: 430rpx;
-  margin-bottom: 30rpx;
+  margin-top: 22rpx;
+  font-size: 63rpx;
+  line-height: 1.2;
+  font-weight: 700;
 }
 
-/* 一站式解决方案精美药丸标牌 */
 .hero-badge {
-  height: 38rpx;
-  background: #ffffff;
-  border-radius: 100rpx;
-  box-shadow: 0px 4rpx 12rpx rgba(4, 15, 64, 0.08);
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  padding: 0 18rpx;
-  box-sizing: border-box;
-}
-
-.badge-icon-circle {
-  width: 24rpx;
-  height: 24rpx;
-  border-radius: 50%;
-  background: #001e8d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 8rpx;
-  flex-shrink: 0;
-}
-
-.badge-check-svg {
-  width: 10rpx;
-  height: 8rpx;
-  display: block;
-}
-
-.badge-text {
-  font-family:
-    SourceHanSansCN-Revision,
-    system-ui,
-    -apple-system,
-    sans-serif;
-  font-size: 16rpx;
-  font-weight: 500;
-  color: #001e8d;
-  line-height: normal;
+  margin-top: 168rpx;
+  padding: 25rpx 38rpx;
+  border-radius: 20rpx;
+  background: rgba(6, 32, 83, 0.9);
+  font-size: 28rpx;
+  line-height: 1.4;
 }
 
 /* 白底核心赋能卡片 (立体向上压盖 50rpx) */
@@ -399,7 +323,7 @@ onShareTimeline(() => {
   transform: translateX(-50%);
 }
 
-/* “一区一店 独家赋能”主标题 */
+/* “一区一店 深度合作”主标题 */
 .section-title {
   display: flex;
   flex-direction: column;
@@ -616,7 +540,7 @@ onShareTimeline(() => {
   display: block;
 }
 
-/* 副标题：从领先到绝对领先 */
+/* 副标题：从获客到转化的运营支持 */
 .escort-subtitle {
   text-align: center;
   font-size: 32rpx;

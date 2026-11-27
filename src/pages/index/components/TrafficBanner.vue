@@ -11,7 +11,7 @@
     <!-- 主图 -->
     <image
       class="tb-image"
-      :src="image + '?image_process=format,webp'"
+      :src="image"
       mode="aspectFill"
       @click="handleClick"
     />
@@ -19,11 +19,10 @@
 </template>
 
 <script setup>
-const props = defineProps({
+defineProps({
   image: {
     type: String,
-    default:
-      'https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/80173492910/6fc8/6e26/5633/e540f65d0b3b56c4ee78fd0e56cc3b16.jpg',
+    default: '/static/home-v3/acquisition.jpg',
   },
 });
 

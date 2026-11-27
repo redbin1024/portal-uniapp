@@ -33,7 +33,7 @@ export function buildPhoneLoginPayload({ code, phoneCode }) {
  * @param {string} params.code uni.login() 返回的 code
  * @param {string} params.phoneCode getPhoneNumber 返回的 e.detail.code
  */
-export function storeUserInfo({ code, phoneCode }) {
+export function storeUserInfo({ code, phoneCode }, { silent = false } = {}) {
   const tenantId = getTenantId()
   // 每次新建 header，requestInterceptor 会原地修改
   const header = {
@@ -44,6 +44,8 @@ export function storeUserInfo({ code, phoneCode }) {
 
   return post(AUTH_CONFIG.loginPath, buildPhoneLoginPayload({ code, phoneCode }), {
     header,
-    loading: false
+    loading: false,
+    silent,
+    sensitive: true
   })
 }

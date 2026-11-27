@@ -84,12 +84,13 @@ function requestInterceptor(options) {
   }
   
   // 开发环境打印请求信息
-  if (config.debug) {
+  if (config.debug && !options.sensitive) {
+    const { Authorization, ...debugHeaders } = options.header
     console.group(`🚀 API请求 - ${options.method} ${options.url}`)
     console.log('请求地址：', options.url)
     console.log('请求方法：', options.method)
     console.log('请求参数：', options.data)
-    console.log('请求头：', options.header)
+    console.log('请求头：', debugHeaders)
     console.groupEnd()
   }
   
@@ -106,7 +107,7 @@ function responseInterceptor(response, requestKey, options = {}) {
   }
   
   // 开发环境打印响应信息
-  if (config.debug) {
+  if (config.debug && !options.sensitive) {
     console.group(`📦 API响应 - ${statusCode}`)
     console.log('响应状态：', statusCode)
     console.log('响应头：', header)
@@ -282,7 +283,7 @@ function request(options) {
           pendingRequests.delete(requestKey)
         }
         
-        console.error('网络请求失败：', error)
+        if (!interceptedConfig.sensitive) console.error('网络请求失败：', error)
         
         // 处理网络错误
         const errorMessage = getNetworkErrorMessage(error)

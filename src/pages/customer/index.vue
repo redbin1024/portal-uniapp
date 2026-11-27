@@ -46,19 +46,16 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref, computed } from "vue";
 import {
   onPageScroll,
-  onShareAppMessage,
-  onShareTimeline,
   onLoad,
 } from "@dcloudio/uni-app";
 import { usePageTracking } from "@/utils/usePageTracking.js";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
 import { getservice } from "@/api/activity.js";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
-
-useSecondaryPageGate("pages/customer/index");
 
 // 定义响应式数据
 const serviceDescription = ref("");
@@ -100,19 +97,19 @@ const handleExperience = () => {
   });
 };
 
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
     title: serviceName.value,
     path: `/pages/customer/index?serviceId=${currentServiceId.value}`,
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
     title: serviceName.value,
     query: `serviceId=${currentServiceId.value}`,
   };
-});
+}));
 // 支持图片预览
 // const previewImage = (e) => {
 //   uni.previewImage({

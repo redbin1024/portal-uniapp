@@ -38,6 +38,8 @@
 </template>
 
 <script setup>
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
 import { ref, onMounted } from "vue";
 import { getCompanyNewsList } from "@/api/activity.js";
 import {
@@ -46,28 +48,23 @@ import {
   onUnload,
   onReachBottom,
   onPageScroll,
-  onShareAppMessage,
-  onShareTimeline,
 } from "@dcloudio/uni-app";
 import { usePageTracking } from "@/utils/usePageTracking.js";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
-
-useSecondaryPageGate("pages/recentUpdatesnew/index");
 
 // 定义组件名称（可选）
 defineOptions({
   name: "RecentUpdates",
 });
 // 生命周期钩子
-onShareAppMessage(() => ({
+onShareAppMessage(entryAppShare(() => ({
   title: "最近动态",
   path: "/pages/recentUpdatesnew/index",
-}));
+})));
 
-onShareTimeline(() => ({
+onShareTimeline(entryTimelineShare(() => ({
   title: "最近动态",
   query: "",
-}));
+})));
 
 onMounted(() => {
   fetchCompanyNewsList();

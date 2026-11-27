@@ -1,15 +1,27 @@
-import { HOME_PAGE, LOGIN_PAGE } from '@/config/auth.js'
+import { shallowRef } from 'vue'
+import { LOGIN_PAGE } from '@/config/auth.js'
 import { getPath } from '@/utils/route.js'
 
-let entryLoginRequired = false
+export const ENTRY_MARKER = 'loginRequired'
+export const CAMPAIGN_PAGES = new Set([
+  '/pages/index/index',
+  '/pages/winthecustomer/index',
+  '/pages/system/index',
+])
+
+export const markedEntry = shallowRef(null)
 
 export function updateEntryLoginRequirement({ path, query } = {}) {
   const route = getPath(path)
-  // 从微信授权界面返回登录页时，保留本次入口的登录要求。
   if (!route || route === LOGIN_PAGE) return
-  entryLoginRequired = route === HOME_PAGE && String(query?.loginRequired ?? '') === '1'
+
+  if (String(query?.[ENTRY_MARKER] ?? '') !== '1') {
+    markedEntry.value = null
+  } else if (!markedEntry.value) {
+    markedEntry.value = { shownPopups: new Set() }
+  }
 }
 
 export function isEntryLoginRequired() {
-  return entryLoginRequired
+  return markedEntry.value !== null
 }

@@ -95,7 +95,7 @@
 </template>
 
 <script>
-import { maybePromptForDirectEntry } from "@/utils/authGuard.js";
+import { withEntryAppShare, withEntryTimelineShare } from "@/utils/entryShare.js";
 import basePoint from "@/utils/basePoint.js";
 
 export default {
@@ -126,7 +126,7 @@ export default {
       lastTimeUpdate: 0,
       isLoading: true,
       visitContent: "",
-      authGateChecked: false,
+
       fromHome: false,
       pageVisible: false,
       playbackActive: false,
@@ -176,11 +176,6 @@ export default {
   onShow() {
     this.pageVisible = true;
     this.startVideoTracking();
-    if (this.authGateChecked) return;
-    this.authGateChecked = true;
-    setTimeout(() => {
-      maybePromptForDirectEntry("pages/videoplay/index");
-    }, 300);
   },
 
   onHide() {
@@ -194,23 +189,23 @@ export default {
   },
 
   onShareAppMessage(res) {
-    return {
+    return withEntryAppShare({
       title: this.visitContent,
       path: `/pages/videoplay/index?url=${encodeURIComponent(
         this.videoUrl
       )}&coverImage=${encodeURIComponent(this.coverImage)}`,
       imageUrl: this.coverImage,
-    };
+    });
   },
 
   onShareTimeline(res) {
-    return {
+    return withEntryTimelineShare({
       title: this.visitContent,
       query: `url=${encodeURIComponent(
         this.videoUrl
       )}&coverImage=${encodeURIComponent(this.coverImage)}`,
       imageUrl: this.coverImage,
-    };
+    });
   },
 
   methods: {

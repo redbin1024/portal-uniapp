@@ -91,21 +91,21 @@ export function getsuccessCaseList(params = {}) {
  * @param {开始访问埋点-天天拓客2.0}   
  * @returns 
  */
-export function getTrackingStart(params = {}) {
+export function getTrackingStart(params = {}, options = {}) {
   return post('/mp/tk/successCase/tracking/start', {
     ...params
-  })
+  }, options)
 }
 /**
  * 
  * @param {结束访问埋点-天天拓客2.0}   
  * @returns 
  */
-export function getTrackingEnd(params = {}) {
+export function getTrackingEnd(params = {}, options = {}) {
   const { id, ...rest } = params
   return post(`/mp/tk/successCase/tracking/end/${id}`, {
     ...rest
-  })
+  }, options)
 }
 
 

@@ -2,7 +2,7 @@
   <view class="main">
     <view class="title">{{ detailData.newsTitle }}</view>
     <view class="image">
-      <image :src="detailData.newsImages[0]"></image>
+      <image v-if="detailData.newsImages?.[0]" :src="detailData.newsImages[0]"></image>
     </view>
     <view class="content">
       {{ detailData.newsContent }}
@@ -13,25 +13,21 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
+import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
+import { ref, onMounted } from "vue";
 
-useSecondaryPageGate("pages/firmdynamicdetails/index");
-
-onShareAppMessage(() => {
+onShareAppMessage(entryAppShare(() => {
   return {
     title: "企业动态详情",
-    path: "/pages/firmdynamicdetails/index",
   };
-});
+}));
 
-onShareTimeline(() => {
+onShareTimeline(entryTimelineShare(() => {
   return {
     title: "企业动态详情",
-    query: "",
   };
-});
+}));
 
 // 定义组件名称
 defineOptions({

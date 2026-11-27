@@ -18,9 +18,6 @@ import { onReachBottom } from "@dcloudio/uni-app";
 import { getsuccessCaseList } from "@/api/activity.js";
 import CaseCardGrid from "@/pages/winthecustomer/components/CaseCardGrid.vue";
 import BackHome from "@/components/BackHome/BackHome.vue";
-import { useSecondaryPageGate } from "@/utils/authGuard.js";
-
-useSecondaryPageGate("pages/case/index");
 
 const successCaseList = ref([]);
 const loading = ref(false);
@@ -75,18 +72,19 @@ onMounted(() => {
 </script>
 
 <script>
+import { withEntryAppShare, withEntryTimelineShare } from "@/utils/entryShare.js";
 export default {
   onShareAppMessage() {
-    return {
+    return withEntryAppShare({
       title: "商家案例",
       path: "/pages/case/index",
-    };
+    });
   },
   onShareTimeline() {
-    return {
+    return withEntryTimelineShare({
       title: "商家案例",
       query: "",
-    };
+    });
   },
 };
 </script>
