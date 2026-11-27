@@ -1,4 +1,4 @@
-export const wisdomCardBgImage = '/static/widsom/card_bg.webp';
+export const wisdomCardBgImage = '/static/widsom/card_bg.jpg';
 
 export const wisdomStepCards = [
   {

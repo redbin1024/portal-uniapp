@@ -56,7 +56,7 @@
               </view>
             </view>
           </view>
-          <image class="card01-cube" src="/static/index/card-01-cube.webp" mode="aspectFit" />
+          <image class="card01-cube" src="/static/index/card-01-cube.png" mode="aspectFit" />
         </view>
       </view>
 
@@ -84,7 +84,7 @@
               <image class="card02-more-arrow" src="/static/index/card-02-arrow.png" mode="aspectFit" />
             </view>
           </view>
-          <image class="card02-phones" src="/static/index/card-02-phones.webp" mode="aspectFit" />
+          <image class="card02-phones" src="/static/index/card-02-phones.png" mode="aspectFit" />
         </view>
 
         <view class="card02-feats">

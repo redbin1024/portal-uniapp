@@ -95,7 +95,7 @@ import { useCampaignPopup } from '@/utils/useCampaignPopup.js';
 import { usePageTracking } from '@/utils/usePageTracking.js';
 
 const { popupVisible, closePopup } = useCampaignPopup('/pages/system/index');
-const asset = (file) => `/static/system/system-${file}.webp`;
+const asset = (file) => `/static/system/system-${file}.${file === 'hero-phone' ? 'png' : 'jpg'}`;
 const expanded = ref(false);
 const introVideo = ref(null);
 

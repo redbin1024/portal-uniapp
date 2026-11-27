@@ -4,7 +4,7 @@
       <view class="live-cases__heading">商家案例</view>
       <view class="live-cases__grid">
         <view v-for="item in cases" :key="item.name" class="live-case">
-          <image class="live-case__background" src="/static/live/case-city.webp" mode="aspectFill" />
+          <image class="live-case__background" src="/static/live/case-city.jpg" mode="aspectFill" />
           <view class="live-case__name">{{ item.name }}</view>
           <view class="live-case__counts">
             <view><text class="live-case__count">{{ item.orders }}</text>单</view>
@@ -18,7 +18,7 @@
       <view class="live-heading">帮助商家<br />线上<text class="live-accent">锁定客户订单</text></view>
       <view class="live-overview__description">通过公域平台触达本地客户，在直播间介绍服务和团购套餐，帮助客户从线上下单走到线下到店。</view>
       <view class="live-overview__flow">
-        <image src="/static/live/studio.webp" mode="widthFix" lazy-load aria-label="直播间布置示例" />
+        <image src="/static/live/studio.jpg" mode="widthFix" lazy-load aria-label="直播间布置示例" />
         <view class="live-pipeline">
           <template v-for="(step, index) in pipeline" :key="step">
             <text v-if="index" class="live-pipeline__arrow" aria-hidden="true">↓</text>
@@ -45,7 +45,7 @@
     <view class="live-services">
       <view class="live-heading live-heading--underline">全流程托管</view>
       <view class="live-services__subtitle">从账号搭建到直播成交<br />提供全流程托管服务</view>
-      <image class="live-services__art" src="/static/live/service-icons.webp" mode="widthFix" lazy-load />
+      <image class="live-services__art" src="/static/live/service-icons.jpg" mode="widthFix" lazy-load />
       <view class="live-services__grid">
         <view v-for="(segment, index) in services" :key="segment.title" class="live-service" :class="`live-service--${index + 1}`">
           <view class="live-service__title">{{ segment.title }}</view>
@@ -82,7 +82,7 @@
       <view class="live-transaction__steps">
         <view v-for="(step, index) in transactionSteps" :key="step" class="live-transaction__step" :class="`live-transaction__step--${index + 1}`">{{ step }}</view>
       </view>
-      <image class="live-transaction__examples" src="/static/live/broadcast-examples.webp" mode="widthFix" lazy-load aria-label="两场直播示例" />
+      <image class="live-transaction__examples" src="/static/live/broadcast-examples.jpg" mode="widthFix" lazy-load aria-label="两场直播示例" />
       <view class="live-actions">
         <button class="live-actions__detail" @tap="openDetails">查看服务详情</button>
         <button class="live-actions__contact" open-type="contact">咨询直播服务</button>

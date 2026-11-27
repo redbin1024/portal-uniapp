@@ -2,7 +2,7 @@
   <view class="tool-popup" :class="`tool-popup--${variant}`" role="dialog" :aria-label="campaign.title" @touchmove.stop.prevent="preventScroll">
     <view class="tool-popup__panel">
       <view class="tool-popup__artwork">
-        <image class="tool-popup__image" :src="`/static/home-v3/${variant}-popup.webp`" mode="scaleToFill" />
+        <image class="tool-popup__image" :src="`/static/home-v3/${variant}-popup.png`" mode="scaleToFill" />
         <template v-if="variant === 'acquisition'">
           <text class="tool-popup__acquisition-subtitle">同城获客体验申请</text>
           <view class="tool-popup__store-info">

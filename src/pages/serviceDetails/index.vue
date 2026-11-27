@@ -3,7 +3,7 @@
     <view v-for="section in detail.sections" :id="section.id" :key="section.id" class="service-detail__section">
       <image
         class="service-detail__image"
-        :src="`/pages/serviceDetails/static/${service}-${section.id}.webp`"
+        :src="`/pages/serviceDetails/static/${service}-${section.id}.jpg`"
         :style="{ height: `${section.height * 750 / 1080}rpx` }"
         :lazy-load="section.lazy !== false"
         :aria-label="section.label"
