@@ -4,7 +4,27 @@
   <!-- #endif -->
   <view class="home">
     <view class="hero">
-      <image class="hero__background" :src="`${assets}/hero.jpg`" mode="scaleToFill" />
+      <image class="hero__background" :src="`${assets}/hero.jpg`" mode="scaleToFill" aria-hidden="true" />
+      <video
+        v-if="homeVisible && !showManagementPopup && heroVideoSource"
+        class="hero__video"
+        :class="{ 'hero__video--playing': heroVideoPlaying }"
+        :src="heroVideoSource"
+        :controls="false"
+        :show-center-play-btn="false"
+        :show-fullscreen-btn="false"
+        :show-loading="false"
+        :enable-progress-gesture="false"
+        :enable-play-gesture="false"
+        :show-progress="false"
+        autoplay
+        muted
+        loop
+        object-fit="fill"
+        aria-hidden="true"
+        @timeupdate="heroVideoPlaying = true"
+        @error="heroVideoSource = ''"
+      />
       <image class="hero__logo" :src="`${assets}/brand-white.png`" mode="aspectFit" alt="天天拓客" />
       <view class="hero__heading">
         <view class="hero__name">天天拓客</view>
@@ -124,11 +144,22 @@
           <view class="marquee__offset" :style="historyScroll.dragStyle.value">
             <view class="marquee__track timeline__track" :class="{ 'marquee__track--running': historyScroll.copies.value > 1 }" :style="historyScroll.animationStyle.value">
               <view v-for="copy in historyScroll.copies.value" :key="copy" class="timeline__group" :aria-hidden="copy > 1">
+                <view class="timeline__line" aria-hidden="true" />
                 <view v-for="(milestone, index) in milestones" :key="milestone.title" class="timeline__item" :class="{ 'timeline__item--lower': index % 2 }">
                   <view class="timeline__point" />
                   <text class="timeline__year">{{ milestone.year }}</text>
                   <view class="timeline__story">
-                    <view class="timeline__title">{{ milestone.title }}</view>
+                    <image class="timeline__icon" :src="`${assets}/timeline/${milestone.icon}.png`" mode="aspectFit" aria-hidden="true" />
+                    <view class="timeline__heading">
+                      <text class="timeline__title">{{ milestone.title }}</text>
+                      <image
+                        v-if="milestone.brandIcon"
+                        class="timeline__brand-icon"
+                        :src="`${assets}/timeline/${milestone.brandIcon}.png`"
+                        mode="aspectFit"
+                        aria-label="宝妈小叮当"
+                      />
+                    </view>
                     <view class="timeline__description">{{ milestone.description }}</view>
                   </view>
                 </view>
@@ -147,7 +178,7 @@
     <CustomerServiceBtn />
     <ShareFloatBtn />
     <!-- #ifdef MP-WEIXIN -->
-    <ManagementToolPopup v-if="showManagementPopup" @close="closePopup" />
+    <ManagementToolPopup v-if="showManagementPopup" id="campaign-popup" @close="closePopup" />
     <!-- #endif -->
   </view>
 </template>
@@ -155,7 +186,7 @@
 <script setup>
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { onHide, onShow } from '@dcloudio/uni-app';
 import CustomerServiceBtn from '@/components/CustomerServiceBtn/CustomerServiceBtn.vue';
 import ShareFloatBtn from '@/components/ShareFloatBtn/ShareFloatBtn.vue';
@@ -163,6 +194,7 @@ import ManagementToolPopup from './components/ManagementToolPopup.vue';
 import { useAutoScroll } from './composables/useAutoScroll.js';
 import { useHomepageData } from './composables/useHomepageData.js';
 import { useNavigation } from './composables/useNavigation.js';
+import { serviceDetailPath } from '@/config/serviceDetails.js';
 import { usePageTracking } from '@/utils/usePageTracking.js';
 import { useCampaignPopup } from '@/utils/useCampaignPopup.js';
 
@@ -176,7 +208,7 @@ function goToWisdom() {
 }
 
 function openServiceDetails(service) {
-  uni.navigateTo({ url: `/pages/serviceDetails/index?service=${service}` });
+  uni.navigateTo({ url: serviceDetailPath(service) });
 }
 
 const services = [
@@ -206,26 +238,32 @@ const services = [
 const milestones = [
   {
     year: '2022',
+    icon: 'seo',
     title: '月子中心行业 SEO搜索排名',
     description: '累计服务50+家月子中心，覆盖深圳、广州、成都等核心城市，实现从搜索关键词到精准客源的流量闭环。',
   },
   {
     year: '2023',
+    icon: 'traffic',
     title: '月子中心行业 公域流量获取',
     description: '布局抖音、小红书、美团等公域流量平台，合作客户突破200+，其中80+家实现月均到店咨询量增长70%+。',
   },
   {
     year: '2023',
-    title: '月子中心行业 销售系统研发',
+    icon: 'sales',
+    title: '月子中心行业\n销售系统研发',
+    brandIcon: 'baomaxiaodingdang',
     description: '系统上线后在50+家合作月子中心试点，销售跟进效率提升60%，高价值客户转化率提升35%。',
   },
   {
     year: '2025',
+    icon: 'operations',
     title: '月子中心行业 全案运营',
     description: '从单点服务升级为月子中心全案运营，合作商家突破400+，覆盖一线、二三线城市及下沉市场。',
   },
   {
     year: '2026',
+    icon: 'growth',
     title: '全案赋能 深度陪跑',
     description: '升级为全案运营和长期陪跑服务，全国累计合作商家500+，为不同地区的会所提供运营支持。',
   },
@@ -276,8 +314,31 @@ function viewMoreCases() {
 }
 
 const homeVisible = ref(false);
+const heroVideoSource = ref('');
+const heroVideoPlaying = ref(false);
 const { popupVisible: showManagementPopup, closePopup } = useCampaignPopup('/pages/index/index');
 const showTestimonials = computed(() => enterpriseList.value.videoEnabled !== false && enterpriseList.value.videoEnabled !== 0);
+
+function prepareHeroVideo() {
+  const file = `${assets}/hero-spotlight.mp4`;
+  // #ifdef MP-WEIXIN
+  // Use a readable local file for the WeChat video player.
+  const fileSystem = wx.getFileSystemManager();
+  const localFile = `${wx.env.USER_DATA_PATH}/home-hero-spotlight-v2.mp4`;
+  fileSystem.copyFile({
+    srcPath: file,
+    destPath: localFile,
+    success: () => { heroVideoSource.value = localFile; },
+  });
+  // #endif
+  // #ifndef MP-WEIXIN
+  heroVideoSource.value = file;
+  // #endif
+}
+
+watch(showManagementPopup, (visible) => {
+  if (visible) heroVideoPlaying.value = false;
+});
 
 const caseScroll = useAutoScroll({
   selector: '.testimonials__scroll',
@@ -299,11 +360,15 @@ onShow(() => {
   homeVisible.value = true;
   if (!initialized) {
     initialized = true;
+    prepareHeroVideo();
     initAllData();
   }
 });
 
-onHide(() => { homeVisible.value = false; });
+onHide(() => {
+  homeVisible.value = false;
+  heroVideoPlaying.value = false;
+});
 usePageTracking(() => ({ visitModule: '首页', visitContent: '首页' }));
 
 function shareDetails() {
@@ -326,12 +391,14 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 .hero {
   position: relative;
   height: 612rpx;
+  overflow: hidden;
   background: #0c2a66;
   color: #fff;
   text-align: center;
 }
 
 .hero__background,
+.hero__video,
 .service-card__background,
 .timeline__background {
   position: absolute;
@@ -339,6 +406,9 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
   width: 100%;
   height: 100%;
 }
+
+.hero__video { display: block; opacity: 0; pointer-events: none; }
+.hero__video--playing { opacity: 1; }
 
 .hero__logo {
   position: absolute;
@@ -350,32 +420,33 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 
 .hero__heading {
   position: absolute;
-  top: 198rpx;
+  top: 173rpx;
   left: 24rpx;
   right: 24rpx;
+  text-shadow: 0 2rpx 12rpx rgba(5, 25, 72, .65);
 }
 
 .hero__name {
-  font-size: 45rpx;
-  line-height: 58rpx;
-  font-weight: 400;
+  font-size: 58rpx;
+  line-height: 72rpx;
+  font-weight: 600;
 }
 
 .hero__title {
-  font-size: 43rpx;
-  line-height: 59rpx;
+  font-size: 56rpx;
+  line-height: 75rpx;
   font-weight: 800;
-  color: #b6e6ff;
+  color: #c8edff;
 }
 
 .hero__tagline {
   position: absolute;
   left: 0;
   right: 0;
-  top: 362rpx;
-  line-height: 50rpx;
-  font-size: 30rpx;
-  font-weight: 600;
+  top: 358rpx;
+  line-height: 58rpx;
+  font-size: 38rpx;
+  font-weight: 700;
 }
 
 .coverage { padding: 0 37rpx; }
@@ -401,8 +472,8 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 }
 
 .stats__item:first-child { border-left: 0; }
-.stats__number { font-size: 44rpx; font-weight: 800; }
-.stats__label { margin-top: 3rpx; font-size: 23rpx; color: #363636; }
+.stats__number { font-size: 48rpx; font-weight: 800; }
+.stats__label { margin-top: 4rpx; font-size: 26rpx; color: #363636; }
 
 .coverage__map {
   display: block;
@@ -414,8 +485,8 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
   margin: 31rpx 15rpx 44rpx;
   color: #676767;
   text-align: center;
-  font-size: 24rpx;
-  line-height: 38rpx;
+  font-size: 29rpx;
+  line-height: 44rpx;
 }
 
 .mission {
@@ -429,10 +500,10 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 }
 
 .mission__photo { width: 250rpx; height: 257rpx; flex-shrink: 0; }
-.mission__copy { color: #2e2e2e; font-size: 24rpx; line-height: 35rpx; }
-.mission__title { margin-bottom: 8rpx; color: #101010; font-weight: 750; font-size: 27rpx; }
+.mission__copy { color: #2e2e2e; font-size: 27rpx; line-height: 40rpx; }
+.mission__title { margin-bottom: 8rpx; color: #101010; font-weight: 750; font-size: 31rpx; }
 
-.section-title { font-weight: 750; font-size: 36rpx; line-height: 50rpx; }
+.section-title { font-weight: 750; font-size: 41rpx; line-height: 56rpx; }
 .section-title--center { text-align: center; }
 
 .testimonials { padding-bottom: 46rpx; }
@@ -449,6 +520,7 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 
 @media (prefers-reduced-motion: reduce) {
   .marquee__track--running { animation: none; }
+  .hero__video { display: none; }
 }
 
 .testimonials__scroll { box-sizing: border-box; padding-left: 20rpx; }
@@ -537,7 +609,7 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 }
 
 .business__children { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 46rpx; }
-.business__brand { box-sizing: border-box; min-height: 181rpx; padding: 19rpx 25rpx; border-radius: 22rpx; background: #fff; font-size: 21rpx; line-height: 27rpx; }
+.business__brand { box-sizing: border-box; min-height: 181rpx; padding: 19rpx 25rpx; border-radius: 22rpx; background: #fff; font-size: 26rpx; line-height: 35rpx; }
 .business__brand image { display: block; width: 149rpx; height: 46rpx; margin: 0 auto 12rpx; }
 .business__emphasis { font-weight: 750; }
 
@@ -567,8 +639,8 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 .service-card__english::before { content: '——'; margin-right: 3rpx; }
 .service-card__copy { position: absolute; top: 63rpx; left: 69rpx; }
 .service-card__title { color: #15110f; font-size: 41rpx; line-height: 50rpx; font-weight: 800; }
-.service-card__points { min-height: 95rpx; margin-top: 13rpx; font-size: 22rpx; font-weight: 500; line-height: 32rpx; }
-.service-card__link { display: inline-flex; align-items: center; height: 42rpx; gap: 5rpx; padding: 0 9rpx; margin-top: 11rpx; border-radius: 6rpx; background: linear-gradient(100deg, #1a68eb, #0c2d71); color: #fff; font-size: 27rpx; }
+.service-card__points { min-height: 108rpx; margin-top: 13rpx; font-size: 27rpx; font-weight: 500; line-height: 36rpx; }
+.service-card__link { display: inline-flex; align-items: center; height: 48rpx; gap: 5rpx; padding: 0 12rpx; margin-top: 11rpx; border-radius: 6rpx; background: linear-gradient(100deg, #1a68eb, #0c2d71); color: #fff; font-size: 31rpx; }
 .service-card__link text { font-size: 36rpx; font-weight: 400; line-height: 1; }
 
 .partners { padding: 67rpx 28rpx 0; }
@@ -576,21 +648,62 @@ onShareTimeline(entryTimelineShare(() => ({ ...shareDetails(), query: '' })));
 .partners__grid image { display: block; width: 100%; height: 78rpx; background: #fbfbfb; }
 .about { padding-top: 72rpx; }
 
-.timeline { position: relative; height: 532rpx; margin-top: 26rpx; background: #123165; }
+.timeline { position: relative; height: 604rpx; margin-top: 26rpx; background: #123165; }
 .timeline__scroll { position: relative; height: 100%; }
-.timeline__track { position: relative; color: #fff; }
-.timeline__track::before { content: ''; position: absolute; left: 0; right: 0; top: 280rpx; height: 2rpx; background: rgba(255, 255, 255, 0.82); }
-.timeline__group { display: flex; height: 100%; padding: 0 25rpx 0 78rpx; flex-shrink: 0; }
-.timeline__item { position: relative; width: 235rpx; height: 100%; flex-shrink: 0; }
-.timeline__point { position: absolute; left: -6rpx; top: 275rpx; box-sizing: border-box; width: 12rpx; height: 12rpx; border: 2rpx solid #fff; background: #315489; transform: rotate(45deg); }
-.timeline__year { position: absolute; left: -28rpx; top: 296rpx; width: 56rpx; text-align: center; font-size: 21rpx; }
-.timeline__item--lower .timeline__year { top: 247rpx; }
-.timeline__story { position: absolute; left: 0; bottom: 251rpx; width: 226rpx; padding: 0 0 36rpx 21rpx; box-sizing: border-box; border-left: 1rpx solid rgba(255, 255, 255, 0.73); white-space: normal; }
-.timeline__item--lower .timeline__story { top: 283rpx; bottom: auto; padding: 38rpx 0 0 21rpx; }
-.timeline__title { font-size: 21rpx; line-height: 26rpx; font-weight: 700; }
-.timeline__description { padding: 8rpx; margin-top: 7rpx; border-radius: 10rpx; background: rgba(198, 219, 251, 0.29); font-size: 17rpx; line-height: 23rpx; }
+.timeline__track { color: #fff; }
+.timeline__group {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+  padding: 0 112rpx 0 78rpx;
+}
+.timeline__line {
+  position: absolute;
+  left: 26rpx;
+  right: 112rpx;
+  top: 302rpx;
+  height: 2rpx;
+  border-radius: 2rpx;
+  background: rgba(255, 255, 255, 0.82);
+}
+.timeline__item { position: relative; width: 293rpx; height: 100%; flex-shrink: 0; }
+.timeline__point { position: absolute; left: -6rpx; top: 297rpx; box-sizing: border-box; width: 12rpx; height: 12rpx; border: 2rpx solid #fff; background: #315489; transform: rotate(45deg); }
+.timeline__year { position: absolute; left: -33rpx; top: 318rpx; width: 66rpx; text-align: center; font-size: 22rpx; line-height: 28rpx; }
+.timeline__item--lower .timeline__year { top: 263rpx; }
+.timeline__story {
+  position: absolute;
+  left: 0;
+  bottom: 301rpx;
+  width: 278rpx;
+  padding: 0 0 32rpx 27rpx;
+  box-sizing: border-box;
+  white-space: normal;
+}
+.timeline__story::before {
+  content: '';
+  position: absolute;
+  top: 19rpx;
+  bottom: 0;
+  left: 0;
+  border-left: 1rpx solid rgba(255, 255, 255, 0.73);
+}
+.timeline__icon {
+  position: absolute;
+  top: -19rpx;
+  left: -19rpx;
+  width: 38rpx;
+  height: 38rpx;
+}
+.timeline__item--lower .timeline__story { top: 305rpx; bottom: auto; padding: 34rpx 0 0 27rpx; }
+.timeline__item--lower .timeline__story::before { top: 0; bottom: 19rpx; }
+.timeline__item--lower .timeline__icon { top: auto; bottom: -19rpx; }
+.timeline__heading { display: flex; align-items: center; gap: 8rpx; }
+.timeline__title { font-size: 22rpx; line-height: 29rpx; font-weight: 700; white-space: pre-line; }
+.timeline__brand-icon { flex: 0 0 38rpx; width: 38rpx; height: 38rpx; }
+.timeline__description { padding: 9rpx; margin-top: 8rpx; border-radius: 10rpx; background: rgba(198, 219, 251, 0.29); font-size: 19rpx; line-height: 27rpx; }
 
-.about__footer { padding: 46rpx 24rpx 44rpx; background: #f8f8f8; color: #686868; text-align: center; font-size: 20rpx; line-height: 27rpx; }
-.about__footer-title { color: #3c3c3c; margin-bottom: 7rpx; font-size: 25rpx; font-weight: 750; }
+.about__footer { padding: 46rpx 24rpx 44rpx; background: #f8f8f8; color: #535353; text-align: center; font-size: 26rpx; line-height: 36rpx; }
+.about__footer-title { color: #3c3c3c; margin-bottom: 7rpx; font-size: 30rpx; font-weight: 750; }
 .tap-fade { opacity: 0.76; }
 </style>

@@ -1,0 +1,105 @@
+{
+  "description": "项目配置文件。",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "static/index"
+      },
+      {
+        "type": "folder",
+        "value": "static/scroll-video"
+      },
+      {
+        "type": "file",
+        "value": "static/case.png"
+      },
+      {
+        "type": "file",
+        "value": "static/caseActive.png"
+      },
+      {
+        "type": "file",
+        "value": "static/customer.png"
+      },
+      {
+        "type": "file",
+        "value": "static/customerActive.png"
+      },
+      {
+        "type": "file",
+        "value": "static/index.png"
+      },
+      {
+        "type": "file",
+        "value": "static/indexActive.png"
+      },
+      {
+        "type": "file",
+        "value": "static/indexActive copy.png"
+      },
+      {
+        "type": "file",
+        "value": "static/serve.png"
+      },
+      {
+        "type": "file",
+        "value": "static/serveActive.png"
+      },
+      {
+        "type": "file",
+        "value": "static/system/top_log.png"
+      },
+      {
+        "type": "file",
+        "value": "static/widsom/tab_active.svg"
+      },
+      {
+        "type": "file",
+        "value": "static/wisdom.png"
+      },
+      {
+        "type": "file",
+        "value": "static/wisdomActive.png"
+      }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "bigPackageSizeSupport": true,
+    "enhance": true,
+    "showShadowRootInWxmlPanel": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "lazyCodeLoading": "requiredComponents",
+    "uploadWithSourceMap": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "",
+  "appid": "wx573564cfaa3b019d",
+  "projectname": "portal-uniapp",
+  "condition": {
+    "search": {
+      "current": -1,
+      "list": []
+    },
+    "conversation": {
+      "current": -1,
+      "list": []
+    },
+    "game": {
+      "current": -1,
+      "list": []
+    },
+    "miniprogram": {
+      "current": -1,
+      "list": []
+    }
+  },
+  "cloudfunctionRoot": "cloudfunctions/"
+}

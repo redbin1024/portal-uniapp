@@ -19,14 +19,14 @@ defineProps({
   align-items: center;
 }
 .section-header__title {
-  font-size: 40rpx;
+  font-size: 44rpx;
   font-weight: bold;
   color: #000000;
   text-align: center;
 }
 .section-header__subtitle {
-  font-size: 28rpx;
-  color: #b1b0b0;
+  font-size: 29rpx;
+  color: #727988;
   text-align: center;
 }
 </style>

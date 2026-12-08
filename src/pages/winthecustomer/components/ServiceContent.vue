@@ -31,6 +31,8 @@ defineProps({
 .service-content__img {
   margin-top: 38rpx;
   width: 750rpx;
+  font-size: 29rpx;
+  line-height: 1.55;
 }
 .service-content__img image {
   width: 100%;
@@ -43,7 +45,7 @@ defineProps({
 .contact-btn {
   background: #2f6cf4;
   color: #fff;
-  font-size: 32rpx;
+  font-size: 36rpx;
   width: 90vw;
   height: 88rpx;
   text-align: center;

@@ -17,7 +17,7 @@
     <ShareFloatBtn />
   </scroll-view>
   <!-- #ifdef MP-WEIXIN -->
-  <ManagementToolPopup v-if="popupVisible" variant="acquisition" @close="closePopup" />
+  <ManagementToolPopup v-if="popupVisible" id="campaign-popup" variant="acquisition" @close="closePopup" />
   <!-- #endif -->
 </template>
 

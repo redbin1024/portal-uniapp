@@ -45,7 +45,7 @@ defineEmits(["select", "more"]);
   width: 100%;
   height: 88rpx;
   color: #313131;
-  font-size: 30rpx;
+  font-size: 34rpx;
   line-height: 88rpx;
   margin: 0 0 20rpx 0;
 }

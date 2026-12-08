@@ -177,7 +177,37 @@
         {
           "path": "index",
           "style": {
-            "navigationBarTitleText": "服务详情",
+            "navigationBarTitleText": "工具转化",
+            "navigationBarBackgroundColor": "#ffffff",
+            "backgroundColor": "#ffffff",
+            "enableShareAppMessage": true,
+            "enableShareTimeline": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/acquisitionDetails",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "线上获客",
+            "navigationBarBackgroundColor": "#ffffff",
+            "backgroundColor": "#ffffff",
+            "enableShareAppMessage": true,
+            "enableShareTimeline": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/liveDetails",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "直播锁单",
             "navigationBarBackgroundColor": "#ffffff",
             "backgroundColor": "#ffffff",
             "enableShareAppMessage": true,

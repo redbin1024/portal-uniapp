@@ -1,18 +1,15 @@
 <template>
-  <!-- #ifdef MP-WEIXIN -->
-  <page-meta :page-style="popupVisible ? 'overflow: hidden;' : ''" />
-  <!-- #endif -->
   <view class="system-page">
     <view class="system-hero">
       <image class="system-hero__logo" src="/static/home-v3/brand-bmxdd.png" mode="aspectFit" aria-label="宝妈小叮当" />
       <view class="system-hero__title">宝妈小叮当</view>
-      <view class="system-hero__subtitle">天天拓客 · 月子中心业务系统品牌</view>
+      <view class="system-hero__subtitle">天天拓客·月子中心业务系统品牌</view>
       <view class="system-hero__showcase">
         <image class="system-hero__phone" :src="asset('hero-phone')" mode="widthFix" />
         <view class="system-hero__benefits">
           <view v-for="benefit in benefits" :key="benefit.title" class="system-hero__benefit">
-            <text>{{ benefit.title }}</text>
-            <text>{{ benefit.description }}</text>
+            <text class="system-hero__benefit-title">{{ benefit.title }}</text>
+            <text class="system-hero__benefit-description">{{ benefit.description }}</text>
           </view>
           <button v-if="introVideo" class="system-hero__video" @tap="playIntro">▷ 播放系统介绍</button>
         </view>
@@ -31,7 +28,14 @@
       <view class="system-heading system-heading--lines">小叮当应用展示</view>
       <view class="system-apps__grid">
         <view v-for="app in apps" :key="app.image" class="system-app" :class="`system-app--${app.image}`" role="button" :aria-label="`查看${app.title}`" @tap="openApp(app)">
-          <image :src="asset(`app-${app.image}`)" mode="scaleToFill" lazy-load />
+          <image class="system-app__cover" :src="asset(`app-${app.image}`)" mode="scaleToFill" lazy-load />
+          <image
+            class="system-app__badge"
+            :src="`/static/system/system-app-badge-${app.badge}.png`"
+            mode="aspectFit"
+            lazy-load
+            aria-hidden="true"
+          />
           <text>{{ app.title }}</text>
         </view>
       </view>
@@ -40,7 +44,12 @@
       <view class="system-features">
         <view v-for="(feature, index) in visibleFeatures" :key="feature.title" class="system-feature">
           <text class="system-feature__number">{{ index + 1 }}</text>
-          <view class="system-feature__icon" aria-hidden="true">{{ feature.icon }}</view>
+          <image
+            class="system-feature__icon"
+            :src="`/static/system/system-feature-${feature.icon}.png`"
+            mode="aspectFit"
+            aria-hidden="true"
+          />
           <text class="system-feature__title">{{ feature.title }}</text>
           <button class="system-feature__button" :aria-label="`查看${feature.title}详情`" @tap="showFeature(feature)">详情</button>
         </view>
@@ -58,7 +67,9 @@
         <text class="system-problem__arrow" aria-hidden="true">›</text>
         <view class="system-problem__copy">
           <text class="system-problem__title" :class="{ 'system-problem__title--orange': problem.orange }">{{ problem.title }}</text>
-          <text class="system-problem__description">{{ problem.description }}</text>
+          <view class="system-problem__description">
+            <view v-for="line in problem.lines" :key="line" class="system-problem__line">{{ line }}</view>
+          </view>
         </view>
       </view>
       <button class="system-more" @tap="openProblems">
@@ -69,40 +80,40 @@
 
     <view class="system-cases">
       <view class="system-heading">TA们都在用</view>
-      <view class="system-cases__grid">
-        <view v-for="(name, index) in caseNames" :key="name" class="system-case" role="button" :aria-label="`查看${name}系统示例`" @tap="previewCase(index)">
-          <text>{{ name }}</text>
-          <image :src="caseImages[index]" mode="widthFix" lazy-load />
-        </view>
+      <view class="system-cases__rows">
+        <image
+          v-for="(row, index) in caseRows"
+          :key="row.label"
+          class="system-cases__row"
+          :src="asset(`case-row-${index + 1}`)"
+          :style="{ height: `${row.height * 750 / 1080}rpx` }"
+          :aria-label="row.label"
+          mode="scaleToFill"
+          lazy-load
+        />
       </view>
-      <text class="system-cases__caption">部分商家展示</text>
+      <text class="system-cases__caption">部分商家展示...</text>
       <button class="system-contact" open-type="contact">立即搭建你的专属门店系统</button>
     </view>
     <ShareFloatBtn />
   </view>
-  <!-- #ifdef MP-WEIXIN -->
-  <ManagementToolPopup v-if="popupVisible" variant="system" @close="closePopup" />
-  <!-- #endif -->
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app';
 import { getEnterpriseList } from '@/api/activity.js';
-import ManagementToolPopup from '@/pages/index/components/ManagementToolPopup.vue';
 import { entryAppShare, entryTimelineShare } from '@/utils/entryShare.js';
-import { useCampaignPopup } from '@/utils/useCampaignPopup.js';
 import { usePageTracking } from '@/utils/usePageTracking.js';
 
-const { popupVisible, closePopup } = useCampaignPopup('/pages/system/index');
 const asset = (file) => `/static/system/system-${file}.${file === 'hero-phone' ? 'png' : 'jpg'}`;
 const expanded = ref(false);
 const introVideo = ref(null);
 
 const benefits = [
-  { title: '支持客户转化', description: '客户教育、跟进和谈单辅助' },
-  { title: '拓展线上获客渠道', description: '请帖分享与客户推荐' },
-  { title: '一站式经营管理', description: '统一查看客资、成交与房态' },
+  { title: '提升 80% 转化率', description: '信任前置 + 谈单辅助' },
+  { title: '0 成本获客裂变', description: '零成本获客工具' },
+  { title: '经营一站式掌控', description: '客资、成交、房态都看得见' },
 ];
 const products = [
   { id: 22, title: '门店系统', image: 'store' },
@@ -111,35 +122,60 @@ const products = [
   { id: 17, title: 'CRM管理系统', image: 'crm' },
 ];
 const apps = [
-  { title: '电子请帖', image: 'invitation', serviceId: 18 },
-  { title: '服务笔记', image: 'notes', detail: '把日常服务记录整理成便于分享的笔记图片。' },
-  { title: '宝妈站台', image: 'showcase', detail: '展示宝妈反馈和服务体验，方便潜在客户了解会所。' },
+  { title: '电子请帖', image: 'invitation', badge: 'gold', serviceId: 18 },
+  { title: '服务笔记', image: 'notes', badge: 'silver', detail: '把日常服务记录整理成便于分享的笔记图片。' },
+  { title: '宝妈站台', image: 'showcase', badge: 'silver', detail: '展示宝妈反馈和服务体验，方便潜在客户了解会所。' },
 ];
 const features = [
-  { title: 'AI销售建议', icon: 'AI', detail: '辅助销售整理沟通思路和后续跟进建议。' },
-  { title: '客户浏览轨迹', icon: '◎', detail: '查看客户关注的页面和内容，辅助后续跟进。' },
-  { title: 'AI智能销售', icon: 'AI', serviceId: 19 },
-  { title: '服务笔记生成图片', icon: '记', detail: '将服务笔记整理为便于保存和分享的图片。' },
-  { title: '会所服务', icon: '服', detail: '集中展示门店的护理、膳食和其他服务内容。' },
-  { title: '会所动态', icon: '动', detail: '发布门店近况、活动和服务记录。' },
-  { title: '投诉建议', icon: '议', detail: '收集客户问题和服务建议，方便门店安排跟进。' },
-  { title: '服务团队展示', icon: '团', detail: '展示团队成员、岗位及服务分工。' },
-  { title: '排房工具', icon: '房', serviceId: 16 },
-  { title: '会所数据分析', icon: '析', detail: '查看门店运营相关数据，辅助日常经营决策。' },
+  { title: 'AI销售建议', icon: 'sales-advice', detail: '辅助销售整理沟通思路和后续跟进建议。' },
+  { title: '客户浏览轨迹', icon: 'browse-trail', detail: '查看客户关注的页面和内容，辅助后续跟进。' },
+  { title: 'AI智能销售', icon: 'ai-assistant', serviceId: 19 },
+  { title: '服务笔记生成图片', icon: 'sales-advice', detail: '将服务笔记整理为便于保存和分享的图片。' },
+  { title: '会所服务', icon: 'browse-trail', detail: '集中展示门店的护理、膳食和其他服务内容。' },
+  { title: '会所动态', icon: 'ai-assistant', detail: '发布门店近况、活动和服务记录。' },
+  { title: '投诉建议', icon: 'sales-advice', detail: '收集客户问题和服务建议，方便门店安排跟进。' },
+  { title: '服务团队展示', icon: 'browse-trail', detail: '展示团队成员、岗位及服务分工。' },
+  { title: '排房工具', icon: 'ai-assistant', serviceId: 16 },
+  { title: '会所数据分析', icon: 'ai-assistant', detail: '查看门店运营相关数据，辅助日常经营决策。' },
 ];
 const visibleFeatures = computed(() => expanded.value ? features : features.slice(0, 3));
 
 const problems = [
-  { id: 2, title: '签单低效', image: 'signing', description: '邀约不进店、加微不回复，如何建立客户信任？' },
-  { id: 3, title: '降价打折', image: 'discount', orange: true, description: '客户总想要折扣，如何把服务价值讲清楚？' },
-  { id: 4, title: '转化率低下', image: 'conversion', description: '销售说不清会所价值，如何展示服务亮点？' },
-  { id: 5, title: '获客成本高', image: 'cost', orange: true, description: '客资成本较高，怎样拓展线上获客渠道？' },
+  {
+    id: 2,
+    title: '签单低效',
+    image: 'signing',
+    lines: ['月子中心如何10分钟内完成签单？', '解决邀约不进店｜加微不回复｜签单率低下', '信任难以建立｜大量客资浪费'],
+  },
+  {
+    id: 3,
+    title: '降价打折',
+    image: 'discount',
+    orange: true,
+    lines: ['月子中心客户总想要打折怎么办？', '解决不打折签不了｜利润越来越薄'],
+  },
+  {
+    id: 4,
+    title: '转化率低下',
+    image: 'conversion',
+    lines: ['销售说不清会所价值，转化率极低？', '销售介绍毫无亮点｜高价值服务讲不清'],
+  },
+  {
+    id: 5,
+    title: '获客成本高',
+    image: 'cost',
+    orange: true,
+    lines: ['如何0成本搞定线上获客？', '解决不投钱没客户｜客资成本高｜流量依靠平台'],
+  },
 ];
-const caseNames = [
-  '艾呗丽月子中心', '瑷玥阁月子中心', '安贝之家月子中心', '东方爱堡月子中心', '花蔓溪谷月子中心',
-  '宜宾槿玥荟月子中心', '享悦时光月子会所', '笃爱皇后月子中心', '天津悠月母婴国际会所', '越溪国际母婴月子会所',
+// 按 1080px 宽的系统页设计稿连续切片，保留原稿里的标题和手机截图。
+const caseRows = [
+  { height: 632, label: '艾呗丽月子中心、瑷玥阁月子中心' },
+  { height: 616, label: '安贝之家月子中心、东方爱堡月子中心' },
+  { height: 610, label: '花蔓溪谷月子中心、宜宾槿玥荟月子中心' },
+  { height: 617, label: '享悦时光月子会所、笃爱皇后月子中心' },
+  { height: 640, label: '天津悠月母婴国际会所、越溪国际母婴月子会所' },
 ];
-const caseImages = caseNames.map((_, index) => asset(`case-${index + 1}`));
 
 function openProduct(id) {
   uni.navigateTo({ url: `/pages/customer/index?serviceId=${id}` });
@@ -163,10 +199,6 @@ function openProblem(id) {
 
 function openProblems() {
   uni.navigateTo({ url: '/pages/issueList/index' });
-}
-
-function previewCase(index) {
-  uni.previewImage({ urls: caseImages, current: caseImages[index], indicator: 'number' });
 }
 
 function playIntro() {
@@ -202,41 +234,49 @@ onShareTimeline(entryTimelineShare(() => ({ title: '宝妈小叮当 · 业务系
 .system-page { min-height: 100vh; overflow: hidden; background: #fff; color: #161a24; }
 .system-hero { position: relative; min-height: 636rpx; padding-top: 91rpx; box-sizing: border-box; background: linear-gradient(#dbe7ff, #fff 93%); text-align: center; }
 .system-hero__logo { position: absolute; top: 26rpx; right: 37rpx; width: 140rpx; height: 42rpx; }
-.system-hero__title { font-size: 51rpx; font-weight: 800; line-height: 1.2; }
-.system-hero__subtitle { margin-top: 20rpx; font-size: 30rpx; color: #32394b; }
+.system-hero__title { font-size: 56rpx; font-weight: 700; line-height: 1.2; }
+.system-hero__subtitle { margin-top: 18rpx; font-size: 34rpx; color: #32394b; }
 .system-hero__showcase { position: relative; height: 490rpx; margin-top: 22rpx; text-align: left; }
 .system-hero__phone { display: block; width: 437rpx; }
-.system-hero__benefits { position: absolute; left: 62.5%; right: 24rpx; top: 78rpx; }
+.system-hero__benefits { position: absolute; left: 61%; right: 20rpx; top: 69rpx; }
 .system-hero__benefit { display: flex; flex-direction: column; gap: 5rpx; padding-left: 16rpx; margin-bottom: 28rpx; border-left: 6rpx solid #3976ec; }
-.system-hero__benefit text:first-child { color: #1d4d8c; font-size: 25rpx; font-weight: 750; }
-.system-hero__benefit text:last-child { color: #424d60; font-size: 16rpx; line-height: 1.35; }
-.system-hero__video { width: fit-content; margin: 0; padding: 0 13rpx; border-radius: 40rpx; color: #2355a9; background: #e7efff; font-size: 17rpx; line-height: 38rpx; }
+.system-hero__benefit:last-of-type { margin-bottom: 15rpx; }
+.system-hero__benefit-title,
+.system-hero__benefit-description {
+  transform: skewX(-11deg);
+  transform-origin: left center;
+}
+.system-hero__benefit-title { color: #1d4d8c; font-size: 29rpx; font-weight: 700; }
+.system-hero__benefit-description { color: #424d60; font-size: 20rpx; line-height: 1.35; }
+.system-hero__video { width: fit-content; margin: 0; padding: 0 13rpx; border-radius: 40rpx; color: #2355a9; background: #e7efff; font-size: 23rpx; line-height: 43rpx; }
 
 .system-products { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14rpx 20rpx; margin-top: -86rpx; padding: 0 30rpx 51rpx; }
 .system-product { position: relative; overflow: hidden; border-radius: 20rpx; background: #e8f0ff; color: #fff; }
 .system-product image { display: block; width: 100%; }
-.system-product__name, .system-product__arrow { position: absolute; top: 22rpx; line-height: 36rpx; }
-.system-product__name { left: 20rpx; font-size: 29rpx; font-weight: 650; }
+.system-product__name, .system-product__arrow { position: absolute; top: 25rpx; line-height: 38rpx; }
+.system-product__name { left: 20rpx; font-size: 34rpx; font-weight: 700; }
 .system-product__arrow { right: 24rpx; font-size: 43rpx; }
-.system-heading { text-align: center; font-size: 35rpx; font-weight: 750; line-height: 1.45; }
+.system-heading { text-align: center; font-size: 42rpx; font-weight: 650; line-height: 1.4; }
 .system-heading--lines { display: flex; align-items: center; justify-content: center; gap: 12rpx; }
 .system-heading--lines::before, .system-heading--lines::after { content: ''; width: 59rpx; height: 4rpx; background: linear-gradient(90deg, transparent, #2d6ce7); }
 .system-heading--lines::after { transform: scaleX(-1); }
 
 .system-apps { padding: 49rpx 30rpx 37rpx; background: linear-gradient(#e0e9fc, #e3edff); }
 .system-apps__grid { display: grid; grid-template-columns: 1.75fr 1fr; grid-template-rows: repeat(2, 165rpx); gap: 15rpx 18rpx; margin-top: 42rpx; }
-.system-app { position: relative; overflow: hidden; border-radius: 18rpx; background: #f8fbff; box-shadow: 0 10rpx 20rpx rgba(31, 73, 147, .11); color: #fff; }
+.system-app { position: relative; border-radius: 18rpx; background: #f8fbff; box-shadow: 0 10rpx 20rpx rgba(31, 73, 147, .11); color: #fff; }
 .system-app--invitation { grid-row: span 2; }
-.system-app image { display: block; width: 100%; height: 100%; }
-.system-app text { position: absolute; top: 10rpx; left: 0; right: 0; text-align: center; font-size: 27rpx; line-height: 1.3; }
-.system-app--invitation text { top: 19rpx; font-size: 31rpx; }
+.system-app__cover { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.system-app__badge { position: absolute; top: -5rpx; left: -1rpx; width: 76rpx; height: 73rpx; }
+.system-app--invitation .system-app__badge { top: -8rpx; width: 112rpx; height: 107rpx; }
+.system-app text { position: absolute; top: 9rpx; left: 30%; right: 0; text-align: center; font-size: 34rpx; font-weight: 600; line-height: 1.25; }
+.system-app--invitation text { top: 18rpx; left: 0; }
 .system-features__heading { margin: 68rpx 0 21rpx; }
 .system-features { display: flex; flex-direction: column; gap: 16rpx; }
 .system-feature { display: flex; align-items: center; gap: 13rpx; min-height: 93rpx; padding: 0 19rpx; border-radius: 16rpx; background: #fff; box-shadow: 0 7rpx 15rpx rgba(33, 75, 158, .07); }
 .system-feature__number { min-width: 31rpx; text-align: center; font-weight: 750; font-size: 28rpx; }
-.system-feature__icon { display: flex; align-items: center; justify-content: center; width: 55rpx; height: 55rpx; border: 4rpx solid #cfe3ff; border-radius: 50%; background: linear-gradient(135deg, #92c7ff, #4587ea); color: #fff; font-size: 23rpx; }
-.system-feature__title { flex: 1; min-width: 0; font-size: 27rpx; font-weight: 600; }
-.system-feature__button { min-width: 94rpx; margin: 0; padding: 0 12rpx; border-radius: 25rpx; background: #2462c9; color: #fff; font-size: 24rpx; line-height: 42rpx; }
+.system-feature__icon { display: block; flex: 0 0 59rpx; width: 59rpx; height: 59rpx; }
+.system-feature__title { flex: 1; min-width: 0; font-size: 35rpx; font-weight: 600; }
+.system-feature__button { min-width: 94rpx; margin: 0; padding: 0 12rpx; border-radius: 25rpx; background: #2462c9; color: #fff; font-size: 30rpx; line-height: 48rpx; }
 .system-more {
   display: flex;
   align-items: center;
@@ -250,11 +290,12 @@ onShareTimeline(entryTimelineShare(() => ({ title: '宝妈小叮当 · 业务系
   background: #edf4fb;
   color: #314569;
 }
-.system-more--features { width: 340rpx; background: #d5e3fb; }
+.system-more--features { width: 398rpx; height: 78rpx; background: #d5e3fb; }
 .system-more__label {
-  font-size: 26rpx;
-  line-height: 32rpx;
+  font-size: 30rpx;
+  line-height: 38rpx;
 }
+.system-more--features .system-more__label { font-size: 38rpx; line-height: 46rpx; }
 .system-more__icon {
   display: flex;
   flex: 0 0 22rpx;
@@ -278,18 +319,16 @@ onShareTimeline(entryTimelineShare(() => ({ title: '宝妈小叮当 · 业务系
 .system-problem { position: relative; overflow: hidden; margin-bottom: 24rpx; border-radius: 29rpx; background: #e7effb; }
 .system-problem image { display: block; width: 100%; }
 .system-problem__arrow { position: absolute; top: 14rpx; right: 37rpx; color: #205cb4; font-size: 46rpx; line-height: 1; }
-.system-problem__copy { position: absolute; top: 25%; left: 8%; width: 53%; }
-.system-problem__title { display: inline-block; padding: 3rpx 13rpx; transform: skew(-4deg); background: linear-gradient(100deg, #2258a9, #082b62); color: #fff; font-size: 39rpx; font-weight: 750; }
+.system-problem__copy { position: absolute; top: 25%; left: 8%; right: 27%; }
+.system-problem__title { display: inline-block; padding: 3rpx 13rpx; transform: skew(-4deg); background: linear-gradient(100deg, #2258a9, #082b62); color: #fff; font-size: 46rpx; line-height: 54rpx; font-weight: 750; }
 .system-problem__title--orange { background: linear-gradient(100deg, #d5712e, #9d3717); }
-.system-problem__description { display: block; width: 92%; margin-top: 21rpx; color: #313c50; font-size: 20rpx; line-height: 1.55; }
+.system-problem__description { margin-top: 21rpx; color: #313c50; font-size: 21rpx; line-height: 1.48; }
+.system-problem__line { white-space: nowrap; }
 
-.system-cases { padding: 60rpx 28rpx 46rpx; }
-.system-cases__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; margin-top: 39rpx; }
-.system-case { padding: 21rpx 19rpx 12rpx; border-radius: 19rpx; background: #f6f9ff; box-shadow: 0 7rpx 18rpx #e4ecf7; }
-.system-case:nth-child(4n + 1), .system-case:nth-child(4n) { background: #fff; }
-.system-case text { display: block; margin-bottom: 12rpx; font-size: 24rpx; font-weight: 650; }
-.system-case image { display: block; width: 100%; border-radius: 10rpx; }
-.system-cases__caption { display: block; margin-top: 27rpx; color: #67748b; font-size: 23rpx; text-align: center; }
-.system-contact { width: fit-content; max-width: 100%; margin: 19rpx auto 0; padding: 0 28rpx; border-radius: 55rpx; background: #174bbc; color: #fff; font-size: 29rpx; line-height: 80rpx; }
+.system-cases { padding: 60rpx 0 46rpx; }
+.system-cases__rows { margin-top: 34rpx; }
+.system-cases__row { display: block; width: 100%; }
+.system-cases__caption { display: block; margin-top: 8rpx; color: #566479; font-size: 31rpx; text-align: center; }
+.system-contact { width: fit-content; max-width: calc(100% - 56rpx); margin: 19rpx auto 0; padding: 0 28rpx; border-radius: 55rpx; background: #174bbc; color: #fff; font-size: 38rpx; line-height: 80rpx; }
 .system-page button::after { border: 0; }
 </style>

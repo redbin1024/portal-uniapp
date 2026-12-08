@@ -99,9 +99,9 @@ watch(
   box-sizing: border-box;
 }
 .case-card__title {
-  font-size: 26rpx;
+  font-size: 31rpx;
   font-weight: 500;
-  line-height: 36rpx;
+  line-height: 42rpx;
   color: rgba(0, 0, 0, 0.8);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -109,10 +109,10 @@ watch(
 }
 .case-card__desc {
   margin-top: 12rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: normal;
-  line-height: 30rpx;
-  color: rgba(0, 0, 0, 0.4);
+  line-height: 37rpx;
+  color: #555d69;
   letter-spacing: 0;
   text-align: justify;
   display: -webkit-box;
