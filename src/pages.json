@@ -215,6 +215,21 @@
           }
         }
       ]
+    },
+    {
+      "root": "pages/featureDetails",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "功能详情",
+            "navigationBarBackgroundColor": "#ffffff",
+            "backgroundColor": "#ffffff",
+            "enableShareAppMessage": true,
+            "enableShareTimeline": true
+          }
+        }
+      ]
     }
   ],
   "globalStyle": {

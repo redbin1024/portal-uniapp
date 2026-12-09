@@ -17,7 +17,7 @@
     </view>
 
     <view class="system-products">
-      <view v-for="product in products" :key="product.id" class="system-product" role="button" :aria-label="`查看${product.title}`" @tap="openProduct(product.id)">
+      <view v-for="product in products" :key="product.id" class="system-product" role="button" :aria-label="`查看${product.title}`" @tap="openProduct(product)">
         <image :src="asset(`product-${product.image}`)" mode="widthFix" />
         <text class="system-product__name">{{ product.title }}</text>
         <text class="system-product__arrow" aria-hidden="true">›</text>
@@ -42,7 +42,7 @@
 
       <view class="system-heading system-heading--lines system-features__heading">亮点小功能</view>
       <view class="system-features">
-        <view v-for="(feature, index) in visibleFeatures" :key="feature.title" class="system-feature">
+        <view v-for="(feature, index) in visibleFeatures" :key="feature.title" class="system-feature" @tap="showFeature(feature)">
           <text class="system-feature__number">{{ index + 1 }}</text>
           <image
             class="system-feature__icon"
@@ -51,7 +51,7 @@
             aria-hidden="true"
           />
           <text class="system-feature__title">{{ feature.title }}</text>
-          <button class="system-feature__button" :aria-label="`查看${feature.title}详情`" @tap="showFeature(feature)">详情</button>
+          <button class="system-feature__button" :aria-label="`查看${feature.title}详情`" @tap.stop="showFeature(feature)">详情</button>
         </view>
       </view>
       <button class="system-more system-more--features" :aria-expanded="expanded" @tap="expanded = !expanded">
@@ -103,6 +103,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app';
 import { getEnterpriseList } from '@/api/activity.js';
+import { featureDetailPath } from '@/config/featureDetails.js';
 import { entryAppShare, entryTimelineShare } from '@/utils/entryShare.js';
 import { usePageTracking } from '@/utils/usePageTracking.js';
 
@@ -116,27 +117,27 @@ const benefits = [
   { title: '经营一站式掌控', description: '客资、成交、房态都看得见' },
 ];
 const products = [
-  { id: 22, title: '门店系统', image: 'store' },
+  { id: 22, title: '门店系统', image: 'store', detailKey: 'onlineStore' },
   { id: 19, title: 'AI销售', image: 'ai' },
   { id: 18, title: '获客工具', image: 'leads' },
   { id: 17, title: 'CRM管理系统', image: 'crm' },
 ];
 const apps = [
-  { title: '电子请帖', image: 'invitation', badge: 'gold', serviceId: 18 },
-  { title: '服务笔记', image: 'notes', badge: 'silver', detail: '把日常服务记录整理成便于分享的笔记图片。' },
-  { title: '宝妈站台', image: 'showcase', badge: 'silver', detail: '展示宝妈反馈和服务体验，方便潜在客户了解会所。' },
+  { title: '电子请帖', image: 'invitation', badge: 'gold', detailKey: 'invitation' },
+  { title: '服务笔记', image: 'notes', badge: 'silver', detailKey: 'serviceNotes' },
+  { title: '门店系统', image: 'showcase', badge: 'silver', detailKey: 'onlineStore' },
 ];
 const features = [
-  { title: 'AI销售建议', icon: 'sales-advice', detail: '辅助销售整理沟通思路和后续跟进建议。' },
-  { title: '客户浏览轨迹', icon: 'browse-trail', detail: '查看客户关注的页面和内容，辅助后续跟进。' },
-  { title: 'AI智能销售', icon: 'ai-assistant', serviceId: 19 },
-  { title: '服务笔记生成图片', icon: 'sales-advice', detail: '将服务笔记整理为便于保存和分享的图片。' },
-  { title: '会所服务', icon: 'browse-trail', detail: '集中展示门店的护理、膳食和其他服务内容。' },
-  { title: '会所动态', icon: 'ai-assistant', detail: '发布门店近况、活动和服务记录。' },
-  { title: '投诉建议', icon: 'sales-advice', detail: '收集客户问题和服务建议，方便门店安排跟进。' },
-  { title: '服务团队展示', icon: 'browse-trail', detail: '展示团队成员、岗位及服务分工。' },
-  { title: '排房工具', icon: 'ai-assistant', serviceId: 16 },
-  { title: '会所数据分析', icon: 'ai-assistant', detail: '查看门店运营相关数据，辅助日常经营决策。' },
+  { title: '客户浏览轨迹', icon: 'browse-trail', detailKey: 'browseTrail' },
+  { title: '经营数据看板', icon: 'ai-assistant', detailKey: 'businessBoard' },
+  { title: 'AI销售建议', icon: 'sales-advice', detailKey: 'salesAdvice' },
+  { title: '宝妈站台', icon: 'browse-trail', detailKey: 'momEndorsement' },
+  { title: '智能销售', icon: 'ai-assistant', detailKey: 'smartSales' },
+  { title: '宝妈孕期助手', icon: 'sales-advice', detailKey: 'pregnancyHelper' },
+  { title: '排房系统', icon: 'ai-assistant', detailKey: 'roomScheduling' },
+  { title: '月子中心实战知识库', icon: 'browse-trail', detailKey: 'knowledgeBase' },
+  { title: '客户投诉建议', icon: 'sales-advice', detailKey: 'complaints' },
+  { title: '护理管理', icon: 'browse-trail', detailKey: 'nursingCare' },
 ];
 const visibleFeatures = computed(() => expanded.value ? features : features.slice(0, 3));
 
@@ -177,11 +178,22 @@ const caseRows = [
   { height: 640, label: '天津悠月母婴国际会所、越溪国际母婴月子会所' },
 ];
 
-function openProduct(id) {
+function openProduct(product) {
+  const detailPath = product?.detailKey ? featureDetailPath(product.detailKey) : '';
+  if (detailPath) {
+    uni.navigateTo({ url: detailPath });
+    return;
+  }
+  const id = typeof product === 'object' ? product?.id : product;
   uni.navigateTo({ url: `/pages/customer/index?serviceId=${id}` });
 }
 
 function showFeature(feature) {
+  const detailPath = feature?.detailKey ? featureDetailPath(feature.detailKey) : '';
+  if (detailPath) {
+    uni.navigateTo({ url: detailPath });
+    return;
+  }
   if (feature.serviceId) {
     openProduct(feature.serviceId);
     return;

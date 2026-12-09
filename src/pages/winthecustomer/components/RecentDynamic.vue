@@ -121,14 +121,14 @@ const formatImageUrl = (url) => {
   box-sizing: border-box;
 }
 .dynamic-date {
-  font-size: 27rpx;
+  font-size: 24rpx;
   color: #2c80ff;
   margin-bottom: 8rpx;
   font-weight: bold;
 }
 .dynamic-title {
   color: #3d3d3d;
-  font-size: 33rpx;
+  font-size: 28rpx;
   font-weight: bold;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -136,11 +136,11 @@ const formatImageUrl = (url) => {
   line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 44rpx;
-  max-height: 88rpx;
+  line-height: 36rpx;
+  max-height: 72rpx;
 }
 .dynamic-text {
-  font-size: 27rpx;
+  font-size: 24rpx;
   color: #535353;
   line-height: 1.5;
   margin-top: 15rpx;
@@ -203,7 +203,7 @@ const formatImageUrl = (url) => {
   width: 100%;
   height: 88rpx;
   color: #313131;
-  font-size: 34rpx;
+  font-size: 30rpx;
   line-height: 88rpx;
   margin-top: 8rpx;
   opacity: 0;
