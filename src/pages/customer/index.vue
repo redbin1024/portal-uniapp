@@ -1,7 +1,11 @@
 <template>
-  <view>
-    <view class="header" :class="{ 'header-with-bg': showHeaderBg }">
-      <view class="title-wrapper">
+  <view class="customer-page">
+    <view
+      class="header"
+      :class="{ 'header-with-bg': showHeaderBg }"
+      :style="{ paddingTop: `${statusBarHeight}px`, height: `${headerHeight}px` }"
+    >
+      <view class="title-wrapper" :style="{ height: `${navContentHeight}px` }">
         <view class="headLogo" @click="goBack" v-if="enterinto === 2">
           <image class="logo" :src="logoSrc" mode="aspectFit" />
         </view>
@@ -11,7 +15,67 @@
         <view class="title">{{ serviceName }}</view>
       </view>
     </view>
-    <view class="content-img">
+
+    <!-- 业务管理系统专属展示（serviceId=17） -->
+    <view
+      v-if="isBusinessSystem"
+      class="business-system"
+      :style="{ paddingTop: `${headerHeight}px` }"
+    >
+      <view class="biz-segment-list">
+        <image
+          v-for="(segment, index) in BUSINESS_SYSTEM_DETAIL.heroSegments"
+          :key="segment.url"
+          class="biz-segment-image"
+          :src="segment.url"
+          :style="{ height: `${(segment.height * 750) / BUSINESS_SYSTEM_DETAIL.width}rpx` }"
+          :aria-label="`业务管理系统介绍第${index + 1}部分`"
+          mode="scaleToFill"
+        />
+      </view>
+
+      <view id="biz-tabs-anchor" class="biz-tabs-anchor"></view>
+      <view
+        class="biz-tabs-sticky"
+        :class="{ 'biz-tabs-sticky--stuck': isTabsStuck }"
+        :style="{ top: `${headerHeight}px` }"
+      >
+        <view class="biz-tabs">
+          <view
+            v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
+            :id="`biz-tab-${tab.key}`"
+            :key="tab.key"
+            class="biz-tab-item"
+            :class="{ 'biz-tab-item--active': activeTabKey === tab.key }"
+            role="tab"
+            :aria-selected="activeTabKey === tab.key"
+            @tap="handleTabChange(tab.key)"
+          >
+            <text class="biz-tab-label">{{ tab.label }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="biz-segment-list biz-segment-list--content">
+        <image
+          v-for="(segment, index) in activeTabSegments"
+          :key="segment.url"
+          class="biz-segment-image"
+          :src="segment.url"
+          :style="{ height: `${(segment.height * 750) / BUSINESS_SYSTEM_DETAIL.width}rpx` }"
+          :lazy-load="index > 1"
+          :aria-label="`${activeTabLabel}第${index + 1}部分`"
+          mode="scaleToFill"
+        />
+      </view>
+    </view>
+
+    <!-- 其他服务维持原接口富文本展示 -->
+    <view
+      v-else
+      class="content-img"
+      :style="{ marginTop: `${headerHeight}px` }"
+    >
       <!-- <rich-text class="activity" :nodes="richText" type="text"></rich-text> -->
       <mp-html :content="richText" @imgtap="previewImage"></mp-html>
       <!-- 显示接收到的服务描述参数 -->
@@ -19,7 +83,8 @@
         <text>服务描述: {{ serviceDescription }}</text>
       </view>
     </view>
-    <view style="height: 150rpx"></view>
+
+    <view class="bottom-spacer"></view>
     <view class="btns">
       <view class="btn-row">
         <button
@@ -48,14 +113,44 @@
 <script setup>
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
-import { ref, computed } from "vue";
-import {
-  onPageScroll,
-  onLoad,
-} from "@dcloudio/uni-app";
+import { ref, computed, getCurrentInstance } from "vue";
+import { onPageScroll, onLoad } from "@dcloudio/uni-app";
 import { usePageTracking } from "@/utils/usePageTracking.js";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
 import { getservice } from "@/api/activity.js";
+import {
+  BUSINESS_SYSTEM_DETAIL,
+  BUSINESS_SYSTEM_SERVICE_ID,
+} from "@/config/businessSystemDetail.js";
+
+const instance = getCurrentInstance();
+
+// 导航栏尺寸自适应状态栏与胶囊
+const statusBarHeight = ref(44);
+const navContentHeight = ref(44);
+const headerHeight = computed(() => statusBarHeight.value + navContentHeight.value);
+const showHeaderBg = ref(true);
+
+const initHeaderMetrics = () => {
+  try {
+    const windowInfo =
+      typeof uni.getWindowInfo === "function"
+        ? uni.getWindowInfo()
+        : uni.getSystemInfoSync();
+    const sbh = Number(windowInfo?.statusBarHeight) || 44;
+    statusBarHeight.value = sbh;
+    if (typeof uni.getMenuButtonBoundingClientRect === "function") {
+      const menuBtn = uni.getMenuButtonBoundingClientRect();
+      if (menuBtn && menuBtn.height) {
+        const gap = Math.max(4, menuBtn.top - sbh);
+        navContentHeight.value = Math.round(menuBtn.height + gap * 2);
+      }
+    }
+  } catch (e) {
+    // 沿用默认值
+  }
+};
+initHeaderMetrics();
 
 // 定义响应式数据
 const serviceDescription = ref("");
@@ -64,6 +159,59 @@ const serviceName = ref("");
 const currentServiceId = ref("");
 const logoSrc = ref("");
 const enterinto = ref(1);
+
+// 业务管理系统 Tab 状态
+const activeTabKey = ref("core");
+const pageScrollTop = ref(0);
+const isTabsStuck = ref(false);
+
+const isBusinessSystem = computed(
+  () => String(currentServiceId.value) === BUSINESS_SYSTEM_SERVICE_ID
+);
+
+const activeTab = computed(
+  () =>
+    BUSINESS_SYSTEM_DETAIL.tabs.find((item) => item.key === activeTabKey.value) ||
+    BUSINESS_SYSTEM_DETAIL.tabs[0]
+);
+const activeTabSegments = computed(() => activeTab.value?.segments || []);
+const activeTabLabel = computed(() => activeTab.value?.label || "");
+
+const handleTabChange = (key) => {
+  if (key === activeTabKey.value) return;
+  activeTabKey.value = key;
+  const query = uni.createSelectorQuery().in(instance?.proxy);
+  query
+    .select("#biz-tabs-anchor")
+    .boundingClientRect((rect) => {
+      if (!rect) return;
+      if (rect.top < headerHeight.value) {
+        const targetTop = Math.max(
+          0,
+          Math.round(pageScrollTop.value + rect.top - headerHeight.value)
+        );
+        uni.pageScrollTo({
+          scrollTop: targetTop,
+          duration: 200,
+        });
+      }
+    })
+    .exec();
+};
+
+onPageScroll((e) => {
+  pageScrollTop.value = e.scrollTop || 0;
+  if (!isBusinessSystem.value) return;
+  const query = uni.createSelectorQuery().in(instance?.proxy);
+  query
+    .select("#biz-tabs-anchor")
+    .boundingClientRect((rect) => {
+      if (rect) {
+        isTabsStuck.value = rect.top <= headerHeight.value + 1;
+      }
+    })
+    .exec();
+});
 
 // 跳转目标小程序时携带的租户 ID
 const TENANT_ID = "309485";
@@ -99,14 +247,14 @@ const handleExperience = () => {
 
 onShareAppMessage(entryAppShare(() => {
   return {
-    title: serviceName.value,
+    title: serviceName.value || BUSINESS_SYSTEM_DETAIL.title,
     path: `/pages/customer/index?serviceId=${currentServiceId.value}`,
   };
 }));
 
 onShareTimeline(entryTimelineShare(() => {
   return {
-    title: serviceName.value,
+    title: serviceName.value || BUSINESS_SYSTEM_DETAIL.title,
     query: `serviceId=${currentServiceId.value}`,
   };
 }));
@@ -135,19 +283,26 @@ onLoad((options) => {
     enterinto.value = 2;
   }
 
-  // 获取页面参数
-  if (options && options.serviceId) {
-    const serviceId = options.serviceId;
-    currentServiceId.value = serviceId;
-    getservice({ newsId: serviceId }).then((res) => {
-      if (res && res.data) {
-        serviceName.value = res.data.serviceName;
-        processContent(res.data.serviceDescription);
-        tracking.start();
-      }
-    });
+  // 获取页面参数；未传 serviceId 时默认展示业务管理系统
+  const serviceId =
+    options && options.serviceId
+      ? String(options.serviceId)
+      : BUSINESS_SYSTEM_SERVICE_ID;
+  currentServiceId.value = serviceId;
+
+  if (serviceId === BUSINESS_SYSTEM_SERVICE_ID) {
+    serviceName.value = BUSINESS_SYSTEM_DETAIL.title;
+    tracking.start();
+    return;
   }
-  // 兼容旧逻辑或从其他参数解析（如果有必要可在此恢复）
+
+  getservice({ newsId: serviceId }).then((res) => {
+    if (res && res.data) {
+      serviceName.value = res.data.serviceName;
+      processContent(res.data.serviceDescription);
+      tracking.start();
+    }
+  });
 });
 
 const processContent = (content) => {
@@ -173,12 +328,89 @@ const goBack = () => {
 </script>
 
 <style>
+.customer-page {
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+.business-system {
+  width: 750rpx;
+  background-color: #ffffff;
+}
+.biz-segment-list {
+  width: 750rpx;
+  font-size: 0;
+  line-height: 0;
+}
+.biz-segment-image {
+  display: block;
+  width: 750rpx;
+}
+.biz-tabs-anchor {
+  width: 100%;
+  height: 1px;
+}
+.biz-tabs-sticky {
+  position: sticky;
+  z-index: 900;
+  background-color: #ffffff;
+  transition: box-shadow 0.2s ease;
+}
+.biz-tabs-sticky--stuck {
+  box-shadow: 0 6rpx 18rpx rgba(12, 46, 146, 0.08);
+}
+.biz-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32rpx;
+  padding: 28rpx 44rpx 34rpx;
+  background-color: #ffffff;
+}
+.biz-tab-item {
+  position: relative;
+  flex: 1;
+  height: 92rpx;
+  border-radius: 999rpx;
+  background-color: #f0f0f0;
+  color: #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.biz-tab-item--active {
+  background: linear-gradient(180deg, #0c2e92 0%, #2b4dae 52%, #4a6dc1 100%);
+  color: #ffffff;
+}
+.biz-tab-item--active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14rpx;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 16rpx solid transparent;
+  border-right: 16rpx solid transparent;
+  border-top: 15rpx solid #4a6dc1;
+}
+.biz-tab-label {
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 2rpx;
+}
+.biz-tab-item:not(.biz-tab-item--active) .biz-tab-label {
+  font-weight: 500;
+}
 .content-img {
   width: 750rpx;
-  margin-top: 150rpx;
 }
 .content-img image {
   width: 100%;
+}
+.bottom-spacer {
+  height: calc(176rpx + env(safe-area-inset-bottom));
 }
 .service-description {
   padding: 20rpx;
@@ -191,24 +423,26 @@ const goBack = () => {
   color: #333;
 }
 .header {
-  padding: 110rpx 0rpx 30rpx 0rpx;
+  box-sizing: border-box;
   position: fixed;
   top: 0;
+  left: 0;
   width: 100%;
   z-index: 999;
   transition: background-color 0.3s ease;
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10rpx);
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.08);
 }
 
 .header-with-bg {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10rpx);
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.08);
 }
 
 .title-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -218,6 +452,7 @@ const goBack = () => {
   width: 62rpx;
   height: 62rpx;
   position: absolute;
+  left: 16rpx;
 }
 .headLogo1 {
   border-radius: 100rpx;
@@ -232,7 +467,7 @@ const goBack = () => {
 }
 
 .title {
-  font-size: 28rpx;
+  font-size: 32rpx;
   font-weight: bold;
   color: #313131;
   margin: 0 auto;
@@ -240,16 +475,19 @@ const goBack = () => {
 .btns {
   background: #fff;
   width: 100%;
-  padding: 20rpx 0 50rpx 0;
+  padding: 20rpx 0 calc(28rpx + env(safe-area-inset-bottom)) 0;
   position: fixed;
   bottom: 0;
+  left: 0;
+  z-index: 998;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 .btn-row {
   display: flex;
   align-items: center;
   gap: 24rpx;
   width: 90vw;
-  margin: 20rpx auto;
+  margin: 0 auto;
 }
 .action-btn {
   flex: 1;
