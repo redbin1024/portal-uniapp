@@ -351,7 +351,7 @@ const goBack = () => {
 }
 .biz-tabs-sticky {
   position: sticky;
-  z-index: 900;
+  z-index: 50;
   background-color: #ffffff;
   transition: box-shadow 0.2s ease;
 }
@@ -479,7 +479,7 @@ const goBack = () => {
   position: fixed;
   bottom: 0;
   left: 0;
-  z-index: 998;
+  z-index: 90;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 .btn-row {
