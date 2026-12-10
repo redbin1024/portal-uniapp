@@ -34,25 +34,18 @@
         />
       </view>
 
-      <view id="biz-tabs-anchor" class="biz-tabs-anchor"></view>
-      <view
-        class="biz-tabs-sticky"
-        :class="{ 'biz-tabs-sticky--stuck': isTabsStuck }"
-        :style="{ top: `${headerHeight}px` }"
-      >
-        <view class="biz-tabs">
-          <view
-            v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
-            :id="`biz-tab-${tab.key}`"
-            :key="tab.key"
-            class="biz-tab-item"
-            :class="{ 'biz-tab-item--active': activeTabKey === tab.key }"
-            role="tab"
-            :aria-selected="activeTabKey === tab.key"
-            @tap="handleTabChange(tab.key)"
-          >
-            <text class="biz-tab-label">{{ tab.label }}</text>
-          </view>
+      <view class="biz-tabs">
+        <view
+          v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
+          :id="`biz-tab-${tab.key}`"
+          :key="tab.key"
+          class="biz-tab-item"
+          :class="{ 'biz-tab-item--active': activeTabKey === tab.key }"
+          role="tab"
+          :aria-selected="activeTabKey === tab.key"
+          @tap="handleTabChange(tab.key)"
+        >
+          <text class="biz-tab-label">{{ tab.label }}</text>
         </view>
       </view>
 
@@ -84,27 +77,29 @@
       </view>
     </view>
 
-    <view class="bottom-spacer"></view>
-    <view class="btns">
-      <view class="btn-row">
-        <button
-          v-if="targetAppId"
-          class="action-btn action-btn-primary"
-          @click="handleExperience"
-        >
-          立即体验
-        </button>
-        <button
-          class="action-btn action-btn-contact"
-          :class="{ 'action-btn-block': !targetAppId }"
-          show-message-card="true"
-          open-type="contact"
-          bindcontact="handleContact"
-        >
-          联系客服
-        </button>
+    <template v-if="!isBusinessSystem">
+      <view class="bottom-spacer"></view>
+      <view class="btns">
+        <view class="btn-row">
+          <button
+            v-if="targetAppId"
+            class="action-btn action-btn-primary"
+            @click="handleExperience"
+          >
+            立即体验
+          </button>
+          <button
+            class="action-btn action-btn-contact"
+            :class="{ 'action-btn-block': !targetAppId }"
+            show-message-card="true"
+            open-type="contact"
+            bindcontact="handleContact"
+          >
+            联系客服
+          </button>
+        </view>
       </view>
-    </view>
+    </template>
   </view>
   <BackHome />
   <ShareFloatBtn />
@@ -113,8 +108,8 @@
 <script setup>
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { entryAppShare, entryTimelineShare } from "@/utils/entryShare.js";
-import { ref, computed, getCurrentInstance } from "vue";
-import { onPageScroll, onLoad } from "@dcloudio/uni-app";
+import { ref, computed } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import { usePageTracking } from "@/utils/usePageTracking.js";
 import mpHtml from "uni-app-mp-html/components/mp-html/mp-html.vue";
 import { getservice } from "@/api/activity.js";
@@ -122,8 +117,6 @@ import {
   BUSINESS_SYSTEM_DETAIL,
   BUSINESS_SYSTEM_SERVICE_ID,
 } from "@/config/businessSystemDetail.js";
-
-const instance = getCurrentInstance();
 
 // 导航栏尺寸自适应状态栏与胶囊
 const statusBarHeight = ref(44);
@@ -162,8 +155,6 @@ const enterinto = ref(1);
 
 // 业务管理系统 Tab 状态
 const activeTabKey = ref("core");
-const pageScrollTop = ref(0);
-const isTabsStuck = ref(false);
 
 const isBusinessSystem = computed(
   () => String(currentServiceId.value) === BUSINESS_SYSTEM_SERVICE_ID
@@ -180,38 +171,7 @@ const activeTabLabel = computed(() => activeTab.value?.label || "");
 const handleTabChange = (key) => {
   if (key === activeTabKey.value) return;
   activeTabKey.value = key;
-  const query = uni.createSelectorQuery().in(instance?.proxy);
-  query
-    .select("#biz-tabs-anchor")
-    .boundingClientRect((rect) => {
-      if (!rect) return;
-      if (rect.top < headerHeight.value) {
-        const targetTop = Math.max(
-          0,
-          Math.round(pageScrollTop.value + rect.top - headerHeight.value)
-        );
-        uni.pageScrollTo({
-          scrollTop: targetTop,
-          duration: 200,
-        });
-      }
-    })
-    .exec();
 };
-
-onPageScroll((e) => {
-  pageScrollTop.value = e.scrollTop || 0;
-  if (!isBusinessSystem.value) return;
-  const query = uni.createSelectorQuery().in(instance?.proxy);
-  query
-    .select("#biz-tabs-anchor")
-    .boundingClientRect((rect) => {
-      if (rect) {
-        isTabsStuck.value = rect.top <= headerHeight.value + 1;
-      }
-    })
-    .exec();
-});
 
 // 跳转目标小程序时携带的租户 ID
 const TENANT_ID = "309485";
@@ -335,6 +295,7 @@ const goBack = () => {
 .business-system {
   width: 750rpx;
   background-color: #ffffff;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .biz-segment-list {
   width: 750rpx;
@@ -344,19 +305,6 @@ const goBack = () => {
 .biz-segment-image {
   display: block;
   width: 750rpx;
-}
-.biz-tabs-anchor {
-  width: 100%;
-  height: 1px;
-}
-.biz-tabs-sticky {
-  position: sticky;
-  z-index: 50;
-  background-color: #ffffff;
-  transition: box-shadow 0.2s ease;
-}
-.biz-tabs-sticky--stuck {
-  box-shadow: 0 6rpx 18rpx rgba(12, 46, 146, 0.08);
 }
 .biz-tabs {
   display: flex;
