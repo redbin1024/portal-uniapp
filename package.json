@@ -14,6 +14,7 @@
     "build:mp-weixin": "uni build -p mp-weixin",
     "build:mp-weixin:dev": "uni build -p mp-weixin --mode dev",
     "build:mp-weixin:test": "uni build -p mp-weixin --mode test",
+    "build:mp-weixin:trial": "pnpm run build:mp-weixin:test",
     "build:mp-weixin:staging": "uni build -p mp-weixin --mode staging",
     "build:mp-weixin:pro": "uni build -p mp-weixin --mode pro",
     "env": "node scripts/env-switch.js",

@@ -34,18 +34,30 @@
         />
       </view>
 
-      <view class="biz-tabs">
-        <view
+      <view
+        class="biz-tabs"
+        :style="{ height: `${(BUSINESS_SYSTEM_DETAIL.tabImageHeight * 750) / BUSINESS_SYSTEM_DETAIL.width}rpx` }"
+      >
+        <image
           v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
-          :id="`biz-tab-${tab.key}`"
           :key="tab.key"
-          class="biz-tab-item"
-          :class="{ 'biz-tab-item--active': activeTabKey === tab.key }"
-          role="tab"
-          :aria-selected="activeTabKey === tab.key"
-          @tap="handleTabChange(tab.key)"
-        >
-          <text class="biz-tab-label">{{ tab.label }}</text>
+          class="biz-tabs-image"
+          :class="{ 'biz-tabs-image--active': activeTabKey === tab.key }"
+          :src="tab.tabImageUrl"
+          mode="scaleToFill"
+          aria-hidden="true"
+        />
+        <view class="biz-tabs-hotspots" role="tablist">
+          <view
+            v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
+            :id="`biz-tab-${tab.key}`"
+            :key="tab.key"
+            class="biz-tab-hotspot"
+            role="tab"
+            :aria-selected="activeTabKey === tab.key"
+            :aria-label="tab.label"
+            @tap="handleTabChange(tab.key)"
+          ></view>
         </view>
       </view>
 
@@ -307,49 +319,37 @@ const goBack = () => {
   width: 750rpx;
 }
 .biz-tabs {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32rpx;
-  padding: 28rpx 44rpx 34rpx;
-  background-color: #ffffff;
-}
-.biz-tab-item {
   position: relative;
-  flex: 1;
-  height: 92rpx;
-  border-radius: 999rpx;
-  background-color: #f0f0f0;
-  color: #111111;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
+  width: 750rpx;
+  background-color: #ffffff;
+  font-size: 0;
+  line-height: 0;
 }
-.biz-tab-item--active {
-  background: linear-gradient(180deg, #0c2e92 0%, #2b4dae 52%, #4a6dc1 100%);
-  color: #ffffff;
-}
-.biz-tab-item--active::after {
-  content: "";
+.biz-tabs-image {
   position: absolute;
-  left: 50%;
-  bottom: -14rpx;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 16rpx solid transparent;
-  border-right: 16rpx solid transparent;
-  border-top: 15rpx solid #4a6dc1;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 750rpx;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
-.biz-tab-label {
-  font-size: 36rpx;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 2rpx;
+.biz-tabs-image--active {
+  opacity: 1;
 }
-.biz-tab-item:not(.biz-tab-item--active) .biz-tab-label {
-  font-weight: 500;
+.biz-tabs-hotspots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+}
+.biz-tab-hotspot {
+  flex: 1;
+  height: 100%;
 }
 .content-img {
   width: 750rpx;

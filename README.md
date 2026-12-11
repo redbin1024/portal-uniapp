@@ -88,6 +88,14 @@ npm run dev:mp-weixin:pro
 npm run build:mp-weixin:pro
 ```
 
+## 打包上传微信体验版
+
+```bash
+pnpm run build:mp-weixin:trial
+```
+
+此命令使用与 `pnpm run dev:mp-weixin` 相同的 `test` 模式生成压缩产物。上传时在微信开发者工具选择 `dist/build/mp-weixin`；`dist/dev/mp-weixin` 保留给本地调试，未压缩的开发产物可能超过微信主包 2 MB 上限。
+
 ## 环境配置
 
 ### 环境变量说明

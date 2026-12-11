@@ -25,7 +25,7 @@
     </view>
 
     <view class="system-apps">
-      <view class="system-heading system-heading--lines">小叮当应用展示</view>
+      <view class="system-heading system-heading--lines">小叮当最强应用排行</view>
       <view class="system-apps__grid">
         <view v-for="app in apps" :key="app.image" class="system-app" :class="`system-app--${app.image}`" role="button" :aria-label="`查看${app.title}`" @tap="openApp(app)">
           <image class="system-app__cover" :src="asset(`app-${app.image}`)" mode="scaleToFill" lazy-load />
@@ -36,7 +36,6 @@
             lazy-load
             aria-hidden="true"
           />
-          <text>{{ app.title }}</text>
         </view>
       </view>
 
@@ -125,7 +124,7 @@ const products = [
 const apps = [
   { title: '电子请帖', image: 'invitation', badge: 'gold', detailKey: 'invitation' },
   { title: '服务笔记', image: 'notes', badge: 'silver', detailKey: 'serviceNotes' },
-  { title: '门店系统', image: 'showcase', badge: 'silver', detailKey: 'onlineStore' },
+  { title: '门店系统', image: 'showcase', badge: 'bronze', detailKey: 'onlineStore' },
 ];
 const features = [
   { title: '客户浏览轨迹', icon: 'browse-trail', detailKey: 'browseTrail' },
@@ -274,14 +273,12 @@ onShareTimeline(entryTimelineShare(() => ({ title: '宝妈小叮当 · 业务系
 .system-heading--lines::after { transform: scaleX(-1); }
 
 .system-apps { padding: 49rpx 30rpx 37rpx; background: linear-gradient(#e0e9fc, #e3edff); }
-.system-apps__grid { display: grid; grid-template-columns: 1.75fr 1fr; grid-template-rows: repeat(2, 165rpx); gap: 15rpx 18rpx; margin-top: 42rpx; }
-.system-app { position: relative; border-radius: 18rpx; background: #f8fbff; box-shadow: 0 10rpx 20rpx rgba(31, 73, 147, .11); color: #fff; }
+.system-apps__grid { display: grid; grid-template-columns: 1.75fr 1fr; grid-template-rows: repeat(2, 171rpx); gap: 16rpx 18rpx; margin-top: 42rpx; }
+.system-app { position: relative; border-radius: 18rpx; background: #f8fbff; box-shadow: 0 10rpx 20rpx rgba(31, 73, 147, .11); }
 .system-app--invitation { grid-row: span 2; }
 .system-app__cover { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .system-app__badge { position: absolute; top: -5rpx; left: -1rpx; width: 76rpx; height: 73rpx; }
 .system-app--invitation .system-app__badge { top: -8rpx; width: 112rpx; height: 107rpx; }
-.system-app text { position: absolute; top: 9rpx; left: 30%; right: 0; text-align: center; font-size: 34rpx; font-weight: 600; line-height: 1.25; }
-.system-app--invitation text { top: 18rpx; left: 0; }
 .system-features__heading { margin: 68rpx 0 21rpx; }
 .system-features { display: flex; flex-direction: column; gap: 16rpx; }
 .system-feature { display: flex; align-items: center; gap: 13rpx; min-height: 93rpx; padding: 0 19rpx; border-radius: 16rpx; background: #fff; box-shadow: 0 7rpx 15rpx rgba(33, 75, 158, .07); }
