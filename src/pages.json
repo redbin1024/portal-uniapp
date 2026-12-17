@@ -103,15 +103,6 @@
       }
     },
     {
-      "path": "pages/customer/index",
-     "style": {
-            "navigationStyle": "custom",
-            "navigationBarTitleText": "",
-            "enableShareAppMessage": true,
-            "enableShareTimeline": true
-          }
-    },
-    {
       "path": "pages/firmdynamicdetails/index",
       "style": {
         "navigationBarTitleText": "公司动态",
@@ -171,6 +162,20 @@
     }
   ],
   "subPackages": [
+    {
+      "root": "pages/customer",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "",
+            "enableShareAppMessage": true,
+            "enableShareTimeline": true
+          }
+        }
+      ]
+    },
     {
       "root": "pages/serviceDetails",
       "pages": [

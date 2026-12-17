@@ -7,17 +7,58 @@ export const FEATURE_MINI_APPS = {
   ai: { appId: 'wx10300d0f6a63c28b', path: '' },
 };
 
+export const STORE_TAB_ART = 'https://cdn.xiaodingdang1.com/2026/12/17/9a482dcdd2094813851fc2581280acc4.png';
+
 export const FEATURE_DETAILS = {
   onlineStore: {
-    title: '线上门店',
+    title: '门店系统',
     width: 1080,
     ctaType: 'miniapp',
     miniApp: 'store',
-    cta: { left: 176.4, width: 419.4, bottom: 53.5, height: 85.4 },
+    cta: { left: 176.4, width: 420.1, bottom: 58.3, height: 86.1 },
     segments: [
-      { height: 1800, url: 'https://cdn.xiaodingdang1.com/2026/12/08/8ceb2638999d42658ea0a5b9da25c19a.jpg' },
-      { height: 1800, url: 'https://cdn.xiaodingdang1.com/2026/12/08/8a2ab4896a3b4823a45bf10f0d69d8fa.jpg' },
-      { height: 357, url: 'https://cdn.xiaodingdang1.com/2026/12/08/88029cffb54f4c178b0548cf9cb95eb0.jpg' },
+      { height: 2704, url: 'https://cdn.xiaodingdang1.com/2026/12/17/d3c5dfce761e421b9a64272bf68d538a.png' },
+      { height: 1488, url: 'https://cdn.xiaodingdang1.com/2026/12/17/d833335e81434c22b39840e9f743d84f.png' },
+      { height: 1824, url: 'https://cdn.xiaodingdang1.com/2026/12/17/c41bcd04be01437e9bc1b19d483598c5.png' },
+      { height: 2544, url: 'https://cdn.xiaodingdang1.com/2026/12/17/15c02b48e0c44a72a85f5d37143d227a.png' },
+      { height: 2576, url: 'https://cdn.xiaodingdang1.com/2026/12/17/6cd9b69864cd44ada4a62fe12e5d24ae.png' },
+      { height: 2688, url: 'https://cdn.xiaodingdang1.com/2026/12/17/4cb077ac2cc04bd499658c3d2cb52fed.png' },
+      { height: 2576, url: 'https://cdn.xiaodingdang1.com/2026/12/17/7a74b11e97de4f4a89a20e4b48ea436d.png' },
+      { height: 1456, url: 'https://cdn.xiaodingdang1.com/2026/12/17/fbf22782b5f345b097d16dcdd0214028.png' },
+      { height: 1422, url: 'https://cdn.xiaodingdang1.com/2026/12/17/340746491d284855b33849dc26c3bab6.png' },
+    ],
+  },
+  storeOther: {
+    title: '其他功能',
+    width: 1080,
+    ctaType: 'miniapp',
+    miniApp: 'store',
+    cta: { left: 154.9, width: 420.1, bottom: 81.2, height: 86.1 },
+    segments: [
+      { height: 1450, url: 'https://cdn.xiaodingdang1.com/2026/12/17/d1a5870a441345999c8273c8aef2ca18.png' },
+      { height: 2990, url: 'https://cdn.xiaodingdang1.com/2026/12/17/f0321613828d47d0a9e1944167775276.png' },
+      { height: 2890, url: 'https://cdn.xiaodingdang1.com/2026/12/17/9acfaffd766f4a2eb5c63cf9c6c2182b.png' },
+      { height: 2800, url: 'https://cdn.xiaodingdang1.com/2026/12/17/6ccea0b367b54e888f0743cb4f3a779c.png' },
+      { height: 1510, url: 'https://cdn.xiaodingdang1.com/2026/12/17/8e9958d12804406b9773583afa36a581.png' },
+      { height: 1840, url: 'https://cdn.xiaodingdang1.com/2026/12/17/f092057c3cbb4193bbb1a963ee235e03.png' },
+      { height: 1707, url: 'https://cdn.xiaodingdang1.com/2026/12/17/e3c1937f6d6f4843964d528eba38d13c.png' },
+    ],
+  },
+  clubShowcase: {
+    title: '会所展示',
+    width: 1080,
+    ctaType: 'miniapp',
+    miniApp: 'store',
+    cta: { left: 176.4, width: 420.1, bottom: 62.5, height: 86.1 },
+    segments: [
+      { height: 1520, url: 'https://cdn.xiaodingdang1.com/2026/12/17/1d321cbaf53a463085bb2ef7ad8cab43.png' },
+      { height: 2160, url: 'https://cdn.xiaodingdang1.com/2026/12/17/ce13f9cb6a10401ebca64f08900b07c2.png' },
+      { height: 2560, url: 'https://cdn.xiaodingdang1.com/2026/12/17/566925ca3caa425e9f5598416fe55a88.png' },
+      { height: 2592, url: 'https://cdn.xiaodingdang1.com/2026/12/17/fda98734d4614765955d790404c27a63.png' },
+      { height: 2672, url: 'https://cdn.xiaodingdang1.com/2026/12/17/143cbf2793dc493eb3cb1a2fdfa5dfe1.png' },
+      { height: 2560, url: 'https://cdn.xiaodingdang1.com/2026/12/17/09d6a61f59bb447799c5c080ecf8416e.png' },
+      { height: 1424, url: 'https://cdn.xiaodingdang1.com/2026/12/17/da1e6cdbba694638b0f8edc2cd570d64.png' },
+      { height: 1446, url: 'https://cdn.xiaodingdang1.com/2026/12/17/53c8ffd8a5bf40018a08ba57a3bb3f45.png' },
     ],
   },
   invitation: {
@@ -53,11 +94,9 @@ export const FEATURE_DETAILS = {
     width: 1080,
     ctaType: 'miniapp',
     miniApp: 'store',
-    cta: { left: 168.8, width: 419.4, bottom: 79.2, height: 85.4 },
+    cta: { left: 165.3, width: 420.1, bottom: 67.4, height: 86.1 },
     segments: [
-      { height: 1800, url: 'https://cdn.xiaodingdang1.com/2026/12/08/ec0283e9932842129ef1c24d7c556720.jpg' },
-      { height: 1800, url: 'https://cdn.xiaodingdang1.com/2026/12/08/11a120115d134088924b560a1f2ff0e5.jpg' },
-      { height: 1312, url: 'https://cdn.xiaodingdang1.com/2026/12/08/5b4282c5263b4de987d263a6f701c8dc.jpg' },
+      { height: 14819, url: 'https://cdn.xiaodingdang1.com/2026/12/16/3f6bca7d3bad4ba2a0eb977c3330ded3.jpg' },
     ],
   },
   businessBoard: {

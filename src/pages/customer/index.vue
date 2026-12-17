@@ -22,7 +22,22 @@
       class="business-system"
       :style="{ paddingTop: `${headerHeight}px` }"
     >
-      <view class="biz-segment-list">
+      <view class="biz-sections" role="tablist" :style="{ top: `${headerHeight}px` }">
+        <view
+          v-for="section in sections"
+          :id="`biz-section-${section.key}`"
+          :key="section.key"
+          class="biz-section"
+          :class="{ 'biz-section--active': section.key === activeSection }"
+          role="tab"
+          :aria-selected="section.key === activeSection"
+          @tap="changeSection(section.key)"
+        >
+          {{ section.label }}
+        </view>
+      </view>
+
+      <view v-if="!showCare" class="biz-segment-list">
         <image
           v-for="(segment, index) in BUSINESS_SYSTEM_DETAIL.heroSegments"
           :key="segment.url"
@@ -31,33 +46,39 @@
           :style="{ height: `${(segment.height * 750) / BUSINESS_SYSTEM_DETAIL.width}rpx` }"
           :aria-label="`业务管理系统介绍第${index + 1}部分`"
           mode="scaleToFill"
+          @tap="previewSegment(segment.url, BUSINESS_SYSTEM_DETAIL.heroSegments)"
         />
       </view>
 
-      <view
-        class="biz-tabs"
-        :style="{ height: `${(BUSINESS_SYSTEM_DETAIL.tabImageHeight * 750) / BUSINESS_SYSTEM_DETAIL.width}rpx` }"
-      >
-        <image
-          v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
-          :key="tab.key"
-          class="biz-tabs-image"
-          :class="{ 'biz-tabs-image--active': activeTabKey === tab.key }"
-          :src="tab.tabImageUrl"
-          mode="scaleToFill"
-          aria-hidden="true"
-        />
-        <view class="biz-tabs-hotspots" role="tablist">
+      <view v-if="!showCare" class="biz-tabs">
+        <view class="biz-tabs-heading">
+          <text>应用详情</text>
+          <text class="biz-tabs-hint">⇄ 轻点卡片切换下方介绍</text>
+        </view>
+        <view class="biz-tab-list" role="tablist">
           <view
-            v-for="tab in BUSINESS_SYSTEM_DETAIL.tabs"
+            v-for="(tab, index) in BUSINESS_SYSTEM_DETAIL.tabs"
             :id="`biz-tab-${tab.key}`"
             :key="tab.key"
-            class="biz-tab-hotspot"
+            class="biz-tab"
+            :class="[`biz-tab--${tab.key}`, { 'biz-tab--active': activeTabKey === tab.key }]"
+            hover-class="biz-tab--pressed"
+            :hover-stay-time="100"
             role="tab"
             :aria-selected="activeTabKey === tab.key"
             :aria-label="tab.label"
             @tap="handleTabChange(tab.key)"
-          ></view>
+          >
+            <view v-if="activeTabKey === tab.key" class="biz-tab-frame" aria-hidden="true" />
+            <view class="biz-tab-heading">
+              <text class="biz-tab-number">{{ index + 1 }}</text>
+              <text class="biz-tab-label">{{ tab.label }}</text>
+            </view>
+            <image class="biz-tab-icon" :src="tab.icon" mode="aspectFit" aria-hidden="true" />
+            <view v-if="activeTabKey === tab.key" class="biz-tab-action" aria-hidden="true">
+              当前展示
+            </view>
+          </view>
         </view>
       </view>
 
@@ -68,9 +89,10 @@
           class="biz-segment-image"
           :src="segment.url"
           :style="{ height: `${(segment.height * 750) / BUSINESS_SYSTEM_DETAIL.width}rpx` }"
-          :lazy-load="index > 1"
+          :lazy-load="index > 0"
           :aria-label="`${activeTabLabel}第${index + 1}部分`"
           mode="scaleToFill"
+          @tap="previewSegment(segment.url, activeTabSegments)"
         />
       </view>
     </view>
@@ -165,8 +187,20 @@ const currentServiceId = ref("");
 const logoSrc = ref("");
 const enterinto = ref(1);
 
-// 业务管理系统 Tab 状态
-const activeTabKey = ref("core");
+// 切回业务管理系统时保留用户上次选择的应用卡片。
+const sections = [
+  { key: "business", label: BUSINESS_SYSTEM_DETAIL.title },
+  { key: "care", label: "护理/产康管理" },
+];
+const activeSection = ref("business");
+const showCare = computed(() => activeSection.value === "care");
+const changeSection = (key) => {
+  if (key === activeSection.value) return;
+  activeSection.value = key;
+  uni.pageScrollTo({ scrollTop: 0, duration: 0 });
+};
+
+const activeTabKey = ref(BUSINESS_SYSTEM_DETAIL.tabs[0].key);
 
 const isBusinessSystem = computed(
   () => String(currentServiceId.value) === BUSINESS_SYSTEM_SERVICE_ID
@@ -177,12 +211,20 @@ const activeTab = computed(
     BUSINESS_SYSTEM_DETAIL.tabs.find((item) => item.key === activeTabKey.value) ||
     BUSINESS_SYSTEM_DETAIL.tabs[0]
 );
-const activeTabSegments = computed(() => activeTab.value?.segments || []);
-const activeTabLabel = computed(() => activeTab.value?.label || "");
+const activeTabSegments = computed(() =>
+  showCare.value ? BUSINESS_SYSTEM_DETAIL.careSegments : activeTab.value.segments
+);
+const activeTabLabel = computed(() =>
+  showCare.value ? sections[1].label : activeTab.value.label
+);
 
 const handleTabChange = (key) => {
   if (key === activeTabKey.value) return;
   activeTabKey.value = key;
+};
+
+const previewSegment = (current, segments) => {
+  uni.previewImage({ current, urls: segments.map((segment) => segment.url) });
 };
 
 // 跳转目标小程序时携带的租户 ID
@@ -318,38 +360,181 @@ const goBack = () => {
   display: block;
   width: 750rpx;
 }
+.biz-sections {
+  position: sticky;
+  z-index: 10;
+  display: flex;
+  gap: 64rpx;
+  padding: 0 64rpx;
+  background: #fff;
+}
+.biz-section {
+  position: relative;
+  padding: 32rpx 0 38rpx;
+  font-size: 33rpx;
+  line-height: 46rpx;
+  color: #686868;
+}
+.biz-section--active {
+  color: #080808;
+  font-weight: 700;
+}
+.biz-section::after {
+  content: "";
+  position: absolute;
+  bottom: 18rpx;
+  left: 26%;
+  width: 48%;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: #0966ff;
+  transform: scaleX(0);
+  transition: transform 200ms ease;
+}
+.biz-section--active::after {
+  transform: scaleX(1);
+}
 .biz-tabs {
   position: relative;
-  width: 750rpx;
-  background-color: #ffffff;
-  font-size: 0;
-  line-height: 0;
+  margin-top: -50rpx;
+  padding: 48rpx 44rpx 64rpx;
+  border-radius: 50rpx 50rpx 0 0;
+  background: linear-gradient(#092269, #4d69b5);
+  box-shadow: 0 -4rpx 0 rgba(255, 255, 255, 0.6), 0 12rpx 36rpx rgba(45, 84, 150, 0.1);
 }
-.biz-tabs-image {
+.biz-tabs-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 44rpx;
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 48rpx;
+}
+.biz-tabs-hint {
+  color: #e3ebff;
+  font-size: 24rpx;
+  font-weight: normal;
+}
+.biz-tab-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 44rpx 24rpx;
+}
+.biz-tab {
+  position: relative;
+  box-sizing: border-box;
+  height: 198rpx;
+  border: 2rpx solid #e4efff;
+  border-radius: 18rpx;
+  background: linear-gradient(#0b83fd 18%, #0087ff 34%, #2998ff 80%);
+  color: #fff;
+  transition: transform 160ms ease;
+}
+.biz-tab-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  padding: 10rpx 8rpx 0 10rpx;
+}
+.biz-tab-number {
+  flex: none;
+  width: 46rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 72rpx;
+  line-height: 70rpx;
+  text-align: center;
+}
+.biz-tab-label {
+  padding-top: 14rpx;
+  white-space: pre-line;
+  font-size: 30rpx;
+  line-height: 43rpx;
+  font-weight: 500;
+}
+.biz-tab-icon {
   position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 750rpx;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
+  right: 16rpx;
+  bottom: 14rpx;
+  width: 136rpx;
+  height: 96rpx;
+  opacity: 0.88;
+  transition: opacity 220ms ease;
 }
-.biz-tabs-image--active {
+.biz-tab--sales .biz-tab-icon {
+  height: 78rpx;
+}
+.biz-tab-action {
+  position: absolute;
+  bottom: 20rpx;
+  left: 24rpx;
+  font-size: 24rpx;
+  line-height: 34rpx;
+}
+.biz-tab--active {
+  color: #111;
+  border-color: #fff;
+  background: #fff;
+}
+/* 只缩放白色底框和箭头，文字、插图与点击区域保持原尺寸。 */
+.biz-tab-frame {
+  position: absolute;
+  top: -2rpx;
+  right: -2rpx;
+  bottom: -2rpx;
+  left: -2rpx;
+  border-radius: inherit;
+  background: #fff;
+  pointer-events: none;
+  box-shadow: 0 0 30rpx rgba(209, 237, 255, 0.55);
+  animation: biz-card-breathe 1.8s ease-in-out infinite;
+}
+.biz-tab-frame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14rpx;
+  width: 28rpx;
+  height: 28rpx;
+  background: #fff;
+  border-radius: 0 0 4rpx 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+.biz-tab--active .biz-tab-label {
+  font-weight: 700;
+}
+.biz-tab--active .biz-tab-icon {
   opacity: 1;
 }
-.biz-tabs-hotspots {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
+.biz-tab--pressed {
+  transform: scale(0.96);
 }
-.biz-tab-hotspot {
-  flex: 1;
-  height: 100%;
+.biz-tab--pressed .biz-tab-frame {
+  animation: none;
+}
+.biz-segment-list--content .biz-segment-image:first-child {
+  animation: biz-detail-in 260ms ease-out;
+}
+@keyframes biz-card-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 16rpx rgba(200, 228, 255, 0.36), 0 12rpx 25rpx rgba(4, 15, 52, 0.28);
+  }
+  50% {
+    transform: scale(1.08, 1.1);
+    box-shadow: 0 0 38rpx 5rpx rgba(235, 245, 255, 0.82), 0 12rpx 25rpx rgba(4, 15, 52, 0.28);
+  }
+}
+@keyframes biz-detail-in {
+  from { opacity: 0; transform: translateY(12rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .biz-tab-frame, .biz-segment-list--content .biz-segment-image:first-child {
+    animation: none;
+  }
 }
 .content-img {
   width: 750rpx;

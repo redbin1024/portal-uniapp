@@ -29,6 +29,7 @@
       <view class="system-apps__grid">
         <view v-for="app in apps" :key="app.image" class="system-app" :class="`system-app--${app.image}`" role="button" :aria-label="`查看${app.title}`" @tap="openApp(app)">
           <image class="system-app__cover" :src="asset(`app-${app.image}`)" mode="scaleToFill" lazy-load />
+          <text v-if="app.image === 'showcase'" class="system-app__title">{{ app.title }}</text>
           <image
             class="system-app__badge"
             :src="`/static/system/system-app-badge-${app.badge}.png`"
@@ -39,7 +40,7 @@
         </view>
       </view>
 
-      <view class="system-heading system-heading--lines system-features__heading">亮点小功能</view>
+      <view class="system-heading system-heading--lines system-features__heading">核心应用</view>
       <view class="system-features">
         <view v-for="(feature, index) in visibleFeatures" :key="feature.title" class="system-feature" @tap="showFeature(feature)">
           <text class="system-feature__number">{{ index + 1 }}</text>
@@ -124,7 +125,7 @@ const products = [
 const apps = [
   { title: '电子请帖', image: 'invitation', badge: 'gold', detailKey: 'invitation' },
   { title: '服务笔记', image: 'notes', badge: 'silver', detailKey: 'serviceNotes' },
-  { title: '门店系统', image: 'showcase', badge: 'bronze', detailKey: 'onlineStore' },
+  { title: '会所展示', image: 'showcase', badge: 'bronze', detailKey: 'clubShowcase' },
 ];
 const features = [
   { title: '客户浏览轨迹', icon: 'browse-trail', detailKey: 'browseTrail' },
@@ -277,6 +278,19 @@ onShareTimeline(entryTimelineShare(() => ({ title: '宝妈小叮当 · 业务系
 .system-app { position: relative; border-radius: 18rpx; background: #f8fbff; box-shadow: 0 10rpx 20rpx rgba(31, 73, 147, .11); }
 .system-app--invitation { grid-row: span 2; }
 .system-app__cover { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.system-app__title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-left: 76rpx;
+  border-radius: 18rpx 18rpx 0 0;
+  background: linear-gradient(110deg, #164bc3, #76a8f1);
+  color: #fff;
+  font-size: 31rpx;
+  line-height: 50rpx;
+  text-align: center;
+}
 .system-app__badge { position: absolute; top: -5rpx; left: -1rpx; width: 76rpx; height: 73rpx; }
 .system-app--invitation .system-app__badge { top: -8rpx; width: 112rpx; height: 107rpx; }
 .system-features__heading { margin: 68rpx 0 21rpx; }
